@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Postingan — slshare.xyz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="navbar-wrapper">
+    <nav class="navbar">
+      <a href="index.html" class="brand">slshare<span>.xyz</span></a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Ganti Tema">🌙</button>
+        <a href="profile.html" class="profile-pill">
+          <img id="navAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Avatar" />
+          <span id="navUsername">Guest</span>
+        </a>
+        <button class="icon-btn" id="burgerBtn">☰</button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="burger-dropdown" id="burgerDropdown">
+    <a href="index.html">🏠 Beranda</a>
+    <a href="upload.html">➕ Upload Postingan</a>
+    <a href="profile.html">👤 Profil Guest</a>
+  </div>
+
+  <main class="container">
+    <div class="panel">
+      <h2 style="margin-bottom: 18px;">Buat Postingan Baru</h2>
+
+      <form id="uploadForm">
+        <!-- Upload Thumbnail -->
+        <div class="form-group">
+          <label>Thumbnail Postingan</label>
+          <div class="thumb-dropzone" id="dropzone">
+            <p id="dropzoneText">📷 Ketuk untuk pilih gambar thumbnail (JPG/PNG/WebP)</p>
+            <input type="file" id="thumbInput" accept="image/*" hidden />
+            <img id="thumbPreview" style="display:none;" alt="Preview" />
+          </div>
+        </div>
+
+        <!-- Judul -->
+        <div class="form-group">
+          <label for="postTitle">Judul Postingan *</label>
+          <input type="text" id="postTitle" class="form-control" placeholder="Contoh: Custom Shiftlock & Wallhop System" required />
+        </div>
+
+        <!-- Deskripsi -->
+        <div class="form-group">
+          <label for="postDesc">Deskripsi *</label>
+          <textarea id="postDesc" class="form-control" placeholder="Jelaskan cara kerja script, fitur, atau detail asset..." required></textarea>
+        </div>
+
+        <!-- Tagar & Rekomendasi -->
+        <div class="form-group">
+          <label for="postTags">Tagar (pisahkan dengan spasi atau koma)</label>
+          <input type="text" id="postTags" class="form-control" placeholder="#guikeren #obby #studiolite" />
+          <div class="recommended-tags" id="recommendedTags">
+            <button type="button" class="rec-tag-btn" data-tag="#guikeren">#guikeren</button>
+            <button type="button" class="rec-tag-btn" data-tag="#obby">#obby</button>
+            <button type="button" class="rec-tag-btn" data-tag="#studiolite">#studiolite</button>
+            <button type="button" class="rec-tag-btn" data-tag="#assetid">#assetid</button>
+            <button type="button" class="rec-tag-btn" data-tag="#luau">#luau</button>
+            <button type="button" class="rec-tag-btn" data-tag="#freemodel">#freemodel</button>
+          </div>
+        </div>
+
+        <!-- Link Video Tutorial -->
+        <div class="form-group">
+          <label for="tutorialLink">Link Video (Akan tampil sebagai tombol "Tutorial")</label>
+          <input type="url" id="tutorialLink" class="form-control" placeholder="https://youtu.be/..." />
+        </div>
+
+        <!-- Kategori -->
+        <div class="form-group">
+          <label for="postCategory">Kategori *</label>
+          <select id="postCategory" class="form-control" required>
+            <option value="Script">Script</option>
+            <option value="AssetID">AssetID</option>
+            <option value="Website">Website</option>
+          </select>
+        </div>
+
+        <!-- Tempat Script / AssetID -->
+        <div class="form-group" id="contentGroup">
+          <label for="postContent" id="contentLabel">Kode Script Luau / AssetID *</label>
+          <textarea id="postContent" class="form-control code-input" placeholder="-- Tempel kode Luau atau angka AssetID di sini..."></textarea>
+        </div>
+
+        <!-- Tempat Link Website Redirect -->
+        <div class="form-group" id="websiteGroup" style="display:none;">
+          <label for="websiteUrl">Link Website Tujuan (Redirect) *</label>
+          <input type="url" id="websiteUrl" class="form-control" placeholder="https://contoh-web-roblox.xyz" />
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px;">
+          🚀 Publikasikan Sekarang
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
