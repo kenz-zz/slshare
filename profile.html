@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil — slshare.xyz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="navbar-wrapper">
+    <nav class="navbar">
+      <a href="index.html" class="brand">slshare<span>.xyz</span></a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Ganti Tema">🌙</button>
+        <a href="profile.html" class="profile-pill">
+          <img id="navAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Avatar" />
+          <span id="navUsername">Guest</span>
+        </a>
+        <button class="icon-btn" id="burgerBtn">☰</button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="burger-dropdown" id="burgerDropdown">
+    <a href="index.html">🏠 Beranda</a>
+    <a href="upload.html">➕ Upload Postingan</a>
+    <a href="profile.html">👤 Profil Guest</a>
+  </div>
+
+  <main class="container">
+    <div class="panel" style="margin-bottom: 24px;">
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <img id="profileBigAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Avatar" style="width:76px; height:76px; border-radius:20px; border:1px solid var(--border-glass);" />
+        <div style="flex:1;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h2 id="profileNameDisplay">Guest_Builder</h2>
+            <span class="badge badge-Script">Guest Mode</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.86rem; margin-top:4px;">
+            Mode sementara aktif. Kamu bisa mengubah nama tampilan Guest di bawah sebelum menghubungkan Roblox OAuth2.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:18px; display:flex; gap:10px;">
+        <input type="text" id="guestNameInput" class="form-control" placeholder="Ubah nama panggilan Guest..." />
+        <button id="saveGuestBtn" class="btn-primary">Simpan</button>
+      </div>
+
+      <button class="btn-secondary" style="width:100%; justify-content:center; margin-top:8px;" onclick="alert('Fitur Login with Roblox OAuth2 akan aktif setelah disambungkan ke Cloudflare Worker / Backend!')">
+        🎮 Login with Roblox (Segera Hadir)
+      </button>
+    </div>
+
+    <h3 style="margin-bottom: 14px;">Postingan Kamu</h3>
+    <div class="post-grid" id="userPostsGrid"></div>
+  </main>
+
+  <a href="upload.html" class="fab-upload">
+    <span>＋</span> Upload
+  </a>
+
+  <script src="app.js"></script>
+</body>
+</html>
