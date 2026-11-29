@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail Postingan — slshare.xyz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="navbar-wrapper">
+    <nav class="navbar">
+      <a href="index.html" class="brand">slshare<span>.xyz</span></a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Ganti Tema">🌙</button>
+        <a href="profile.html" class="profile-pill">
+          <img id="navAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Avatar" />
+          <span id="navUsername">Guest</span>
+        </a>
+        <button class="icon-btn" id="burgerBtn">☰</button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="burger-dropdown" id="burgerDropdown">
+    <a href="index.html">🏠 Beranda</a>
+    <a href="upload.html">➕ Upload Postingan</a>
+    <a href="profile.html">👤 Profil Guest</a>
+  </div>
+
+  <main class="container">
+    <div class="panel" id="postDetailContainer">
+      <!-- Konten post dirender via app.js -->
+    </div>
+  </main>
+
+  <a href="upload.html" class="fab-upload">
+    <span>＋</span> Upload
+  </a>
+
+  <script src="app.js"></script>
+</body>
+</html>
