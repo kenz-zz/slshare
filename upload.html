@@ -3,102 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Upload Postingan — slshare.xyz</title>
+  <title>Upload — slshare.xyz</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
+  <div class="top-screen-shadow"></div>
 
   <div class="navbar-wrapper">
-    <nav class="navbar">
-      <a href="index.html" class="brand">slshare<span>.xyz</span></a>
+    <nav class="navbar" id="mainNavbar">
+      <a href="index.html" class="brand">slshare.xyz</a>
       <div class="nav-actions">
-        <button class="icon-btn" id="themeToggle" title="Ganti Tema">🌙</button>
-        <a href="profile.html" class="profile-pill">
-          <img id="navAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Avatar" />
-          <span id="navUsername">Guest</span>
-        </a>
-        <button class="icon-btn" id="burgerBtn">☰</button>
+        <button class="round-btn" id="openSearchBtn" title="Cari"><i data-lucide="search" size="18"></i></button>
+        <button class="round-btn" id="themeToggleBtn" title="Tema"><i data-lucide="sun-moon" size="18"></i></button>
+        <button class="round-btn" id="infoMenuBtn" title="Info"><i data-lucide="bell" size="18"></i></button>
+        <button class="round-btn" id="burgerMenuBtn" title="Menu"><i data-lucide="menu" size="18"></i></button>
+      </div>
+      <div class="search-overlay" id="searchOverlay">
+        <i data-lucide="search" size="17" style="color:var(--text-secondary); margin-left:4px;"></i>
+        <input type="text" id="searchInput" placeholder="Cari di beranda..." />
+        <button class="round-btn" id="closeSearchBtn" title="Tutup"><i data-lucide="x" size="17"></i></button>
       </div>
     </nav>
   </div>
 
-  <div class="burger-dropdown" id="burgerDropdown">
-    <a href="index.html">🏠 Beranda</a>
-    <a href="upload.html">➕ Upload Postingan</a>
-    <a href="profile.html">👤 Profil Guest</a>
+  <div class="popover-menu" id="infoPopover">
+    <div style="padding:10px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+      Thumbnail otomatis dipotong ke rasio 16:9. Kamu bisa menambahkan banyak thumbnail, script, dan AssetID.
+    </div>
+  </div>
+
+  <div class="popover-menu" id="burgerPopover">
+    <a href="profile.html" class="menu-profile-header">
+      <img id="menuAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profil" />
+      <div>
+        <div id="menuUsername" style="font-weight:700; font-size:0.88rem;">Guest_Builder</div>
+        <div style="font-size:0.73rem; color:var(--text-secondary);">Lihat Profil</div>
+      </div>
+    </a>
+    <a href="index.html" class="popover-item"><i data-lucide="home" size="17"></i><span>Beranda</span></a>
+    <a href="upload.html" class="popover-item"><i data-lucide="upload" size="17"></i><span>Upload Postingan</span></a>
+    <a href="profile.html" class="popover-item"><i data-lucide="user" size="17"></i><span>Akun & Favorit</span></a>
   </div>
 
   <main class="container">
     <div class="panel">
-      <h2 style="margin-bottom: 18px;">Buat Postingan Baru</h2>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <h1 style="font-size:1.35rem;">Upload Postingan</h1>
+        <span class="cat-pill">16:9 Auto Crop</span>
+      </div>
 
       <form id="uploadForm">
-        <!-- Upload Thumbnail -->
-        <div class="form-group">
-          <label>Thumbnail Postingan</label>
-          <div class="thumb-dropzone" id="dropzone">
-            <p id="dropzoneText">📷 Ketuk untuk pilih gambar thumbnail (JPG/PNG/WebP)</p>
-            <input type="file" id="thumbInput" accept="image/*" hidden />
-            <img id="thumbPreview" style="display:none;" alt="Preview" />
+        <!-- Multi Thumbnail (Crop 16:9) -->
+        <div class="section-card">
+          <label class="form-label">Thumbnail (Bisa Lebih dari 1 • Otomatis 16:9)</label>
+          <div class="upload-zone" id="thumbDropzone">
+            <i data-lucide="image-plus" size="26" style="color:var(--accent); margin-bottom:6px;"></i>
+            <div style="font-size:0.86rem; font-weight:600;">Pilih Satu atau Banyak Gambar</div>
+            <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px;">Ukuran kanvas berbeda akan dipotong otomatis ke 16:9</div>
+            <input type="file" id="thumbFilesInput" accept="image/*" multiple hidden />
+          </div>
+          <div class="preview-strip" id="thumbPreviewStrip"></div>
+        </div>
+
+        <!-- Judul, Deskripsi, Tagar -->
+        <div class="section-card">
+          <div class="form-group">
+            <label class="form-label" for="upTitle">Judul</label>
+            <input type="text" id="upTitle" class="input-box" placeholder="Judul postingan..." required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="upDesc">Deskripsi</label>
+            <textarea id="upDesc" class="input-box" placeholder="Penjelasan singkat script atau asset..." required></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="upTags">Tagar</label>
+            <input type="text" id="upTags" class="input-box" placeholder="#guikeren #obby #studiolite" />
+            <div class="tag-suggestions" id="tagSuggestions">
+              <button type="button" class="tag-sug-btn" data-tag="#guikeren">#guikeren</button>
+              <button type="button" class="tag-sug-btn" data-tag="#obby">#obby</button>
+              <button type="button" class="tag-sug-btn" data-tag="#studiolite">#studiolite</button>
+              <button type="button" class="tag-sug-btn" data-tag="#assetid">#assetid</button>
+              <button type="button" class="tag-sug-btn" data-tag="#luau">#luau</button>
+              <button type="button" class="tag-sug-btn" data-tag="#sfx">#sfx</button>
+            </div>
           </div>
         </div>
 
-        <!-- Judul -->
-        <div class="form-group">
-          <label for="postTitle">Judul Postingan *</label>
-          <input type="text" id="postTitle" class="form-control" placeholder="Contoh: Custom Shiftlock & Wallhop System" required />
-        </div>
+        <!-- Kategori, Tutorial & Link Website -->
+        <div class="section-card">
+          <div class="form-group">
+            <label class="form-label" for="upCategory">Kategori</label>
+            <select id="upCategory" class="input-box">
+              <option value="Script">Script</option>
+              <option value="AssetID">AssetID</option>
+              <option value="Website">Website</option>
+            </select>
+          </div>
 
-        <!-- Deskripsi -->
-        <div class="form-group">
-          <label for="postDesc">Deskripsi *</label>
-          <textarea id="postDesc" class="form-control" placeholder="Jelaskan cara kerja script, fitur, atau detail asset..." required></textarea>
-        </div>
+          <div class="form-group">
+            <label class="form-label" for="upTutorial">Link Video Tutorial (Muncul Sebagai Tombol "Tutorial")</label>
+            <input type="url" id="upTutorial" class="input-box" placeholder="https://youtu.be/..." />
+          </div>
 
-        <!-- Tagar & Rekomendasi -->
-        <div class="form-group">
-          <label for="postTags">Tagar (pisahkan dengan spasi atau koma)</label>
-          <input type="text" id="postTags" class="form-control" placeholder="#guikeren #obby #studiolite" />
-          <div class="recommended-tags" id="recommendedTags">
-            <button type="button" class="rec-tag-btn" data-tag="#guikeren">#guikeren</button>
-            <button type="button" class="rec-tag-btn" data-tag="#obby">#obby</button>
-            <button type="button" class="rec-tag-btn" data-tag="#studiolite">#studiolite</button>
-            <button type="button" class="rec-tag-btn" data-tag="#assetid">#assetid</button>
-            <button type="button" class="rec-tag-btn" data-tag="#luau">#luau</button>
-            <button type="button" class="rec-tag-btn" data-tag="#freemodel">#freemodel</button>
+          <div class="form-group" id="websiteLinkGroup" style="display:none; margin-bottom:0;">
+            <label class="form-label" for="upWebsite">Link Website (Tombol Pengalihan)</label>
+            <input type="url" id="upWebsite" class="input-box" placeholder="https://..." />
           </div>
         </div>
 
-        <!-- Link Video Tutorial -->
-        <div class="form-group">
-          <label for="tutorialLink">Link Video (Akan tampil sebagai tombol "Tutorial")</label>
-          <input type="url" id="tutorialLink" class="form-control" placeholder="https://youtu.be/..." />
+        <!-- Multi Script dengan Label Lokasi Kustom (misal: ReplicatedStorage) -->
+        <div class="section-card" id="scriptsSection">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <label class="form-label" style="margin:0;">Script (Bisa Lebih dari 1)</label>
+            <button type="button" class="btn-ghost" id="addScriptBtn">
+              <i data-lucide="plus" size="15"></i> Tambah Script
+            </button>
+          </div>
+          <div id="scriptInputsList"></div>
         </div>
 
-        <!-- Kategori -->
-        <div class="form-group">
-          <label for="postCategory">Kategori *</label>
-          <select id="postCategory" class="form-control" required>
-            <option value="Script">Script</option>
-            <option value="AssetID">AssetID</option>
-            <option value="Website">Website</option>
-          </select>
+        <!-- Multi AssetID -->
+        <div class="section-card" id="assetsSection">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <label class="form-label" style="margin:0;">AssetID (Bisa Lebih dari 1)</label>
+            <button type="button" class="btn-ghost" id="addAssetBtn">
+              <i data-lucide="plus" size="15"></i> Tambah AssetID
+            </button>
+          </div>
+          <div id="assetInputsList"></div>
         </div>
 
-        <!-- Tempat Script / AssetID -->
-        <div class="form-group" id="contentGroup">
-          <label for="postContent" id="contentLabel">Kode Script Luau / AssetID *</label>
-          <textarea id="postContent" class="form-control code-input" placeholder="-- Tempel kode Luau atau angka AssetID di sini..."></textarea>
-        </div>
-
-        <!-- Tempat Link Website Redirect -->
-        <div class="form-group" id="websiteGroup" style="display:none;">
-          <label for="websiteUrl">Link Website Tujuan (Redirect) *</label>
-          <input type="url" id="websiteUrl" class="form-control" placeholder="https://contoh-web-roblox.xyz" />
-        </div>
-
-        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 8px;">
-          🚀 Publikasikan Sekarang
+        <button type="submit" class="btn-main" style="width:100%;">
+          <i data-lucide="send" size="16"></i> Publikasikan
         </button>
       </form>
     </div>
