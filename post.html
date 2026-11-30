@@ -3,40 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Detail Postingan — slshare.xyz</title>
+  <title>Postingan — slshare.xyz</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
+  <div class="top-screen-shadow"></div>
 
   <div class="navbar-wrapper">
-    <nav class="navbar">
-      <a href="index.html" class="brand">slshare<span>.xyz</span></a>
+    <nav class="navbar" id="mainNavbar">
+      <a href="index.html" class="brand">slshare.xyz</a>
       <div class="nav-actions">
-        <button class="icon-btn" id="themeToggle" title="Ganti Tema">🌙</button>
-        <a href="profile.html" class="profile-pill">
-          <img id="navAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Avatar" />
-          <span id="navUsername">Guest</span>
-        </a>
-        <button class="icon-btn" id="burgerBtn">☰</button>
+        <button class="round-btn" id="openSearchBtn" title="Cari"><i data-lucide="search" size="18"></i></button>
+        <button class="round-btn" id="themeToggleBtn" title="Tema"><i data-lucide="sun-moon" size="18"></i></button>
+        <button class="round-btn" id="infoMenuBtn" title="Info"><i data-lucide="bell" size="18"></i></button>
+        <button class="round-btn" id="burgerMenuBtn" title="Menu"><i data-lucide="menu" size="18"></i></button>
+      </div>
+      <div class="search-overlay" id="searchOverlay">
+        <i data-lucide="search" size="17" style="color:var(--text-secondary); margin-left:4px;"></i>
+        <input type="text" id="searchInput" placeholder="Cari di beranda..." />
+        <button class="round-btn" id="closeSearchBtn" title="Tutup"><i data-lucide="x" size="17"></i></button>
       </div>
     </nav>
   </div>
 
-  <div class="burger-dropdown" id="burgerDropdown">
-    <a href="index.html">🏠 Beranda</a>
-    <a href="upload.html">➕ Upload Postingan</a>
-    <a href="profile.html">👤 Profil Guest</a>
+  <div class="popover-menu" id="infoPopover">
+    <div style="padding:10px; font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">
+      Klik thumbnail kecil untuk berpindah preview gambar 16:9, atau salin script & AssetID langsung.
+    </div>
+  </div>
+
+  <div class="popover-menu" id="burgerPopover">
+    <a href="profile.html" class="menu-profile-header">
+      <img id="menuAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profil" />
+      <div>
+        <div id="menuUsername" style="font-weight:700; font-size:0.88rem;">Guest_Builder</div>
+        <div style="font-size:0.73rem; color:var(--text-secondary);">Lihat Profil</div>
+      </div>
+    </a>
+    <a href="index.html" class="popover-item"><i data-lucide="home" size="17"></i><span>Beranda</span></a>
+    <a href="upload.html" class="popover-item"><i data-lucide="upload" size="17"></i><span>Upload Postingan</span></a>
+    <a href="profile.html" class="popover-item"><i data-lucide="user" size="17"></i><span>Akun & Favorit</span></a>
   </div>
 
   <main class="container">
-    <div class="panel" id="postDetailContainer">
-      <!-- Konten post dirender via app.js -->
-    </div>
+    <div class="panel" id="postDetailView"></div>
   </main>
-
-  <a href="upload.html" class="fab-upload">
-    <span>＋</span> Upload
-  </a>
 
   <script src="app.js"></script>
 </body>
