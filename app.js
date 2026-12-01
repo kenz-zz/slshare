@@ -8,25 +8,26 @@ const SEED_POSTS = [
     category: "Script",
     tags: ["#guikeren", "#obby", "#studiolite"],
     thumbnails: [
-      "https://placehold.co/1280x720/1d2538/60a5fa?text=Shiftlock+System+16:9",
-      "https://placehold.co/1280x720/1b2e28/34d399?text=Preview+UI+2"
+      "https://placehold.co/1280x720/1d2538/60a5fa?text=Slide+1:+Shiftlock+16:9",
+      "https://placehold.co/1280x720/192b24/34d399?text=Slide+2:+Wallhop+Config",
+      "https://placehold.co/1280x720/2b1e38/c084fc?text=Slide+3:+Mobile+UI"
     ],
-    glowColor: "rgba(96, 165, 250, 0.34)",
+    glossColor: "rgba(96, 165, 250, 0.36)",
     tutorialUrl: "https://www.youtube.com",
     websiteUrl: "",
     scripts: [
       {
-        locationLabel: "StarterPlayerScripts",
-        code: `local Players = game:GetService("Players")\nlocal player = Players.LocalPlayer\nprint("Shiftlock aktif untuk:", player.Name)`
+        locationLabel: "ReplicatedStorage",
+        code: `-- Konfigurasi di ReplicatedStorage\nlocal Config = {\n  Speed = 24,\n  Enabled = true,\n  Label = "Wallhop"\n}\nreturn Config`
       },
       {
-        locationLabel: "ReplicatedStorage",
-        code: `return {\n  WallhopEnabled = true,\n  ShiftlockSmoothing = 0.25\n}`
+        locationLabel: "StarterPlayerScripts",
+        code: `local Players = game:GetService("Players")\nlocal player = Players.LocalPlayer\nprint("Loaded:", player.Name)`
       }
     ],
     assets: [
       { label: "Click SFX", id: "9119713951" },
-      { label: "Jump Boost Sound", id: "6895079853" }
+      { label: "Jump Boost", id: "6895079853" }
     ],
     author: "Guest_Builder",
     createdAt: "30 Nov 2026",
@@ -38,67 +39,41 @@ const SEED_POSTS = [
         id: "c-1",
         author: "Alvaro_RBLX",
         time: "15m lalu",
-        text: "Mantap, gampang ditaruh sesuai lokasi folder.",
+        text: "Mantap, gampang ditaruh di ReplicatedStorage.",
         likes: 3,
-        replies: [
-          { author: "Guest_Builder", time: "5m lalu", text: "Makasih bang!" }
-        ]
+        replies: [{ author: "Guest_Builder", time: "5m lalu", text: "Makasih bang!" }]
       }
     ]
-  },
-  {
-    id: "sl-2",
-    title: "Pack Sound Effect & Decal UI Modern",
-    description: "Kumpulan AssetID suara & referensi asset untuk mempercantik game.",
-    category: "AssetID",
-    tags: ["#assetid", "#sfx", "#guikeren"],
-    thumbnails: [
-      "https://placehold.co/1280x720/192b24/34d399?text=AssetID+Pack+16:9"
-    ],
-    glowColor: "rgba(52, 211, 153, 0.32)",
-    tutorialUrl: "",
-    websiteUrl: "https://create.roblox.com",
-    scripts: [],
-    assets: [
-      { label: "Pop UI", id: "12221967" },
-      { label: "Win Chime", id: "145487017" }
-    ],
-    author: "Guest_Builder",
-    createdAt: "29 Nov 2026",
-    views: 89,
-    likes: 19,
-    favorites: 9,
-    comments: []
   }
 ];
 
 function loadPosts() {
-  const raw = localStorage.getItem("slshare_posts_v2");
+  const raw = localStorage.getItem("slshare_posts_v3");
   if (!raw) {
-    localStorage.setItem("slshare_posts_v2", JSON.stringify(SEED_POSTS));
+    localStorage.setItem("slshare_posts_v3", JSON.stringify(SEED_POSTS));
     return SEED_POSTS;
   }
   return JSON.parse(raw);
 }
 
 function savePosts(posts) {
-  localStorage.setItem("slshare_posts_v2", JSON.stringify(posts));
+  localStorage.setItem("slshare_posts_v3", JSON.stringify(posts));
 }
 
 function getGuestName() {
-  return localStorage.getItem("slshare_guest_v2") || "Guest_Builder";
+  return localStorage.getItem("slshare_guest_v3") || "Guest_Builder";
 }
 
 function setGuestName(name) {
-  localStorage.setItem("slshare_guest_v2", (name || "").trim() || "Guest_Builder");
+  localStorage.setItem("slshare_guest_v3", (name || "").trim() || "Guest_Builder");
 }
 
 function getUserState() {
-  return JSON.parse(localStorage.getItem("slshare_user_state_v2") || '{"liked":[],"favorited":[]}');
+  return JSON.parse(localStorage.getItem("slshare_user_state_v3") || '{"liked":[],"favorited":[]}');
 }
 
 function saveUserState(state) {
-  localStorage.setItem("slshare_user_state_v2", JSON.stringify(state));
+  localStorage.setItem("slshare_user_state_v3", JSON.stringify(state));
 }
 
 function esc(str = "") {
@@ -107,8 +82,35 @@ function esc(str = "") {
   }[m]));
 }
 
-/* Crop gambar apa pun ke rasio 16:9 landscape lewat Canvas */
-function cropImageTo16x9(file) {
+/* Syntax Highlighter untuk Script agar tidak polos putih */
+function highlightScript(code = "") {
+  const keywords = /\b(local|function|return|if|then|else|elseif|end|for|while|do|in|or|and|not|true|false|nil)\b/g;
+  const strings = /(".*?"|'.*?'|\[\[[\s\S]*?\]\])/g;
+  const comments = /(--[^\n]*)/g;
+  const numbers = /\b(\d+(?:\.\d+)?)\b/g;
+
+  const placeholders = [];
+  const protect = (match, cls) => {
+    const token = `@@SYN_${placeholders.length}@@`;
+    placeholders.push(`<span class="${cls}">${esc(match)}</span>`);
+    return token;
+  };
+
+  let out = String(code);
+  out = out.replace(comments, (m) => protect(m, "syn-com"));
+  out = out.replace(strings, (m) => protect(m, "syn-str"));
+  out = esc(out);
+  out = out.replace(keywords, `<span class="syn-kw">$1</span>`);
+  out = out.replace(numbers, `<span class="syn-num">$1</span>`);
+
+  placeholders.forEach((html, i) => {
+    out = out.replace(`@@SYN_${i}@@`, html);
+  });
+  return out;
+}
+
+/* Crop gambar ke 16:9 landscape */
+function cropTo16x9(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -130,8 +132,7 @@ function cropImageTo16x9(file) {
       const canvas = document.createElement("canvas");
       canvas.width = targetW;
       canvas.height = targetH;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
       URL.revokeObjectURL(url);
       resolve(canvas.toDataURL("image/jpeg", 0.86));
     };
@@ -140,8 +141,7 @@ function cropImageTo16x9(file) {
   });
 }
 
-/* Ambil warna dominan sederhana untuk efek glossy di bawah thumbnail */
-function extractDominantGlow(dataUrl) {
+function extractGlossColor(dataUrl) {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -152,27 +152,45 @@ function extractDominantGlow(dataUrl) {
         c.height = 9;
         const ctx = c.getContext("2d");
         ctx.drawImage(img, 0, 0, 16, 9);
-        const data = ctx.getImageData(0, 0, 16, 9).data;
-        let r = 0, g = 0, b = 0, count = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          r += data[i];
-          g += data[i + 1];
-          b += data[i + 2];
-          count++;
+        const d = ctx.getImageData(0, 0, 16, 9).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
         }
-        resolve(`rgba(${Math.round(r / count)}, ${Math.round(g / count)}, ${Math.round(b / count)}, 0.42)`);
+        resolve(`rgba(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)}, 0.42)`);
       } catch {
-        resolve("rgba(59, 130, 246, 0.34)");
+        resolve("rgba(59, 130, 246, 0.36)");
       }
     };
-    img.onerror = () => resolve("rgba(59, 130, 246, 0.34)");
+    img.onerror = () => resolve("rgba(59, 130, 246, 0.36)");
     img.src = dataUrl;
   });
 }
 
+/* Smooth scroll Lenis + GSAP */
+function setupMotionAndScroll() {
+  if (window.Lenis) {
+    const lenis = new window.Lenis({ smoothWheel: true, duration: 1.05 });
+    const raf = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+    if (window.gsap && window.ScrollTrigger) {
+      lenis.on("scroll", window.ScrollTrigger.update);
+    }
+  }
+  if (window.gsap) {
+    gsap.from(".navbar", { y: -14, opacity: 0, duration: 0.55, ease: "power3.out" });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  const theme = localStorage.getItem("slshare_theme_v2") || "dark";
+  const theme = localStorage.getItem("slshare_theme_v3") || "dark";
   document.documentElement.setAttribute("data-theme", theme);
+
+  const badge = document.getElementById("themeLabelBadge");
+  if (badge) badge.textContent = theme === "dark" ? "Dark" : "Light";
 
   const guestName = getGuestName();
   document.querySelectorAll("#menuUsername").forEach((el) => (el.textContent = guestName));
@@ -182,58 +200,62 @@ document.addEventListener("DOMContentLoaded", () => {
   const openSearchBtn = document.getElementById("openSearchBtn");
   const closeSearchBtn = document.getElementById("closeSearchBtn");
   const searchInput = document.getElementById("searchInput");
-  const themeToggleBtn = document.getElementById("themeToggleBtn");
-  const infoMenuBtn = document.getElementById("infoMenuBtn");
-  const burgerMenuBtn = document.getElementById("burgerMenuBtn");
-  const infoPopover = document.getElementById("infoPopover");
-  const burgerPopover = document.getElementById("burgerPopover");
+  const notifOpenBtn = document.getElementById("notifOpenBtn");
+  const closeNotifBtn = document.getElementById("closeNotifBtn");
+  const notifModal = document.getElementById("notifModal");
+  const burgerBtn = document.getElementById("burgerBtn");
+  const burgerMenu = document.getElementById("burgerMenu");
+  const themeToggleMenuBtn = document.getElementById("themeToggleMenuBtn");
 
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("slshare_theme_v2", next);
-    });
-  }
-
-  if (openSearchBtn && navbar && searchInput) {
-    openSearchBtn.addEventListener("click", () => {
-      infoPopover?.classList.remove("open");
-      burgerPopover?.classList.remove("open");
-      navbar.classList.add("search-open");
-      setTimeout(() => searchInput.focus(), 140);
-    });
-  }
-
-  if (closeSearchBtn && navbar && searchInput) {
-    closeSearchBtn.addEventListener("click", () => {
-      navbar.classList.remove("search-open");
-      searchInput.value = "";
-      searchInput.dispatchEvent(new Event("input"));
-    });
-  }
-
-  function togglePopover(target, other) {
-    other?.classList.remove("open");
-    target?.classList.toggle("open");
-  }
-
-  infoMenuBtn?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    togglePopover(infoPopover, burgerPopover);
+  openSearchBtn?.addEventListener("click", () => {
+    burgerMenu?.classList.remove("open");
+    navbar?.classList.add("searching");
+    setTimeout(() => searchInput?.focus(), 140);
   });
 
-  burgerMenuBtn?.addEventListener("click", (e) => {
+  closeSearchBtn?.addEventListener("click", () => {
+    navbar?.classList.remove("searching");
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.dispatchEvent(new Event("input"));
+    }
+  });
+
+  notifOpenBtn?.addEventListener("click", () => {
+    burgerMenu?.classList.remove("open");
+    notifModal?.classList.add("open");
+    if (window.gsap) {
+      gsap.fromTo(".notif-page-sheet", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: "power2.out" });
+    }
+  });
+
+  closeNotifBtn?.addEventListener("click", () => notifModal?.classList.remove("open"));
+  notifModal?.addEventListener("click", (e) => {
+    if (e.target === notifModal) notifModal.classList.remove("open");
+  });
+
+  burgerBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
-    togglePopover(burgerPopover, infoPopover);
+    burgerMenu?.classList.toggle("open");
+    if (burgerMenu?.classList.contains("open") && window.gsap) {
+      gsap.fromTo(burgerMenu, { y: -8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "power2.out" });
+    }
   });
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".popover-menu")) {
-      infoPopover?.classList.remove("open");
-      burgerPopover?.classList.remove("open");
+    if (!e.target.closest("#burgerMenu") && !e.target.closest("#burgerBtn")) {
+      burgerMenu?.classList.remove("open");
     }
   });
+
+  themeToggleMenuBtn?.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("slshare_theme_v3", next);
+    if (badge) badge.textContent = next === "dark" ? "Dark" : "Light";
+  });
+
+  setupMotionAndScroll();
 
   if (document.getElementById("postGrid")) initHome();
   if (document.getElementById("uploadForm")) initUpload();
@@ -243,7 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.lucide) window.lucide.createIcons();
 });
 
-/* ================= HOME + LOADING SKELETON ================= */
+/* ================= HOME ================= */
 function initHome() {
   const grid = document.getElementById("postGrid");
   const searchInput = document.getElementById("searchInput");
@@ -253,10 +275,10 @@ function initHome() {
 
   grid.innerHTML = Array.from({ length: 4 })
     .map(() => `
-      <div class="skeleton-card">
-        <div class="skeleton skeleton-thumb"></div>
-        <div class="skeleton" style="height:16px; width:65%;"></div>
-        <div class="skeleton" style="height:20px; width:90%;"></div>
+      <div class="post-card" style="padding:12px; gap:10px;">
+        <div class="skel" style="aspect-ratio:16/9; width:100%; border-radius:12px;"></div>
+        <div class="skel" style="height:15px; width:65%;"></div>
+        <div class="skel" style="height:20px; width:88%;"></div>
       </div>
     `)
     .join("");
@@ -275,24 +297,24 @@ function initHome() {
       });
 
       if (!posts.length) {
-        grid.innerHTML = `<p style="color:var(--text-secondary); grid-column:1/-1; text-align:center; padding:32px;">Tidak ada postingan ditemukan.</p>`;
+        grid.innerHTML = `<p style="color:var(--text-secondary); grid-column:1/-1; text-align:center; padding:32px;">Tidak ada postingan.</p>`;
         return;
       }
 
       grid.innerHTML = posts
         .map((p) => {
           const thumb = (p.thumbnails && p.thumbnails[0]) || "https://placehold.co/1280x720/1d1e23/3b82f6?text=slshare.xyz";
-          const tagsHtml = (p.tags || []).slice(0, 3).map((t) => `<span class="hash-tag">${esc(t)}</span>`).join("");
+          const tags = (p.tags || []).slice(0, 3).map((t) => `<span class="hash-tag">${esc(t)}</span>`).join("");
           return `
             <a href="post.html?id=${esc(p.id)}" class="post-card">
-              <div class="thumb-wrap">
-                <img src="${thumb}" alt="${esc(p.title)}" class="card-thumb" loading="lazy" />
-                <div class="card-gloss-glow" style="--glow-color:${esc(p.glowColor || "rgba(59,130,246,0.34)")};"></div>
+              <div class="home-thumb-box">
+                <img src="${thumb}" alt="${esc(p.title)}" loading="lazy" />
+                <div class="home-glossy-shadow" style="--gloss-color:${esc(p.glossColor || "rgba(59,130,246,0.36)")};"></div>
               </div>
               <div class="card-body">
                 <div class="meta-inline">
                   <span class="cat-pill">${esc(p.category)}</span>
-                  ${tagsHtml}
+                  ${tags}
                 </div>
                 <h3 class="card-title">${esc(p.title)}</h3>
                 <div class="card-footer-info">
@@ -305,6 +327,16 @@ function initHome() {
         })
         .join("");
 
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.from(".post-card", {
+          y: 18,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform"
+        });
+      }
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -323,11 +355,20 @@ function initHome() {
     });
 
     render();
-  }, 260);
+  }, 300);
 }
 
-/* ================= UPLOAD PAGE ================= */
+/* ================= UPLOAD ================= */
 function initUpload() {
+  const skel = document.getElementById("uploadSkeleton");
+  const content = document.getElementById("uploadContent");
+
+  setTimeout(() => {
+    if (skel) skel.style.display = "none";
+    if (content) content.style.display = "block";
+    if (window.gsap) gsap.from("#uploadContent", { y: 14, opacity: 0, duration: 0.4, ease: "power2.out" });
+  }, 240);
+
   const dropzone = document.getElementById("thumbDropzone");
   const fileInput = document.getElementById("thumbFilesInput");
   const previewStrip = document.getElementById("thumbPreviewStrip");
@@ -335,29 +376,24 @@ function initUpload() {
   const websiteGroup = document.getElementById("websiteLinkGroup");
   const scriptList = document.getElementById("scriptInputsList");
   const assetList = document.getElementById("assetInputsList");
-  const addScriptBtn = document.getElementById("addScriptBtn");
-  const addAssetBtn = document.getElementById("addAssetBtn");
   const upTags = document.getElementById("upTags");
 
-  let croppedThumbs = [];
+  let thumbs16x9 = [];
 
-  function renderThumbPreviews() {
-    previewStrip.innerHTML = croppedThumbs
-      .map((src, idx) => `
+  function renderPreviews() {
+    previewStrip.innerHTML = thumbs16x9
+      .map((src, i) => `
         <div class="preview-item">
-          <img src="${src}" alt="Thumb ${idx + 1}" />
-          <button type="button" class="remove-mini-btn" data-idx="${idx}" title="Hapus">
-            <i data-lucide="x" size="13"></i>
-          </button>
+          <img src="${src}" alt="Preview ${i + 1}" />
+          <button type="button" class="remove-mini-btn" data-i="${i}"><i data-lucide="x" size="12"></i></button>
         </div>
       `)
       .join("");
-
-    previewStrip.querySelectorAll(".remove-mini-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
+    previewStrip.querySelectorAll(".remove-mini-btn").forEach((b) => {
+      b.addEventListener("click", (e) => {
         e.stopPropagation();
-        croppedThumbs.splice(Number(btn.dataset.idx), 1);
-        renderThumbPreviews();
+        thumbs16x9.splice(Number(b.dataset.i), 1);
+        renderPreviews();
       });
     });
     if (window.lucide) window.lucide.createIcons();
@@ -365,21 +401,17 @@ function initUpload() {
 
   dropzone.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files || []);
-    for (const f of files) {
-      const cropped = await cropImageTo16x9(f);
-      croppedThumbs.push(cropped);
+    for (const f of Array.from(e.target.files || [])) {
+      thumbs16x9.push(await cropTo16x9(f));
     }
-    renderThumbPreviews();
+    renderPreviews();
     fileInput.value = "";
   });
 
   document.querySelectorAll(".tag-sug-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const tag = btn.dataset.tag;
-      if (!upTags.value.includes(tag)) {
-        upTags.value = `${upTags.value} ${tag}`.trim();
-      }
+      const t = btn.dataset.tag;
+      if (!upTags.value.includes(t)) upTags.value = `${upTags.value} ${t}`.trim();
     });
   });
 
@@ -387,50 +419,45 @@ function initUpload() {
     websiteGroup.style.display = upCategory.value === "Website" ? "block" : "none";
   });
 
-  function addScriptRow(loc = "ReplicatedStorage", code = "") {
-    const row = document.createElement("div");
-    row.className = "dynamic-item-box script-row";
-    row.innerHTML = `
+  function addScriptField(loc = "ReplicatedStorage", code = "") {
+    const el = document.createElement("div");
+    el.className = "dynamic-item-box script-row";
+    el.innerHTML = `
       <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <input type="text" class="input-box script-loc" placeholder="Label / Lokasi (cth: ReplicatedStorage)" value="${esc(loc)}" />
-        <button type="button" class="btn-ghost remove-row-btn" title="Hapus"><i data-lucide="trash-2" size="15"></i></button>
+        <input type="text" class="input-box script-loc" placeholder="Label lokasi (cth: ReplicatedStorage)" value="${esc(loc)}" />
+        <button type="button" class="btn-ghost remove-btn"><i data-lucide="trash-2" size="14"></i></button>
       </div>
-      <textarea class="input-box mono-box script-code" placeholder="-- Tulis atau tempel kode script di sini...">${esc(code)}</textarea>
+      <textarea class="input-box mono-box script-code" placeholder="-- Kode script...">${esc(code)}</textarea>
     `;
-    row.querySelector(".remove-row-btn").addEventListener("click", () => row.remove());
-    scriptList.appendChild(row);
+    el.querySelector(".remove-btn").addEventListener("click", () => el.remove());
+    scriptList.appendChild(el);
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function addAssetRow(label = "", idVal = "") {
-    const row = document.createElement("div");
-    row.className = "dynamic-item-box asset-row";
-    row.innerHTML = `
+  function addAssetField(label = "", idVal = "") {
+    const el = document.createElement("div");
+    el.className = "dynamic-item-box asset-row";
+    el.innerHTML = `
       <div style="display:flex; gap:8px;">
-        <input type="text" class="input-box asset-label" placeholder="Nama / Keterangan Asset" value="${esc(label)}" />
-        <input type="text" class="input-box mono-box asset-id" placeholder="AssetID (cth: 123456789)" value="${esc(idVal)}" />
-        <button type="button" class="btn-ghost remove-row-btn" title="Hapus"><i data-lucide="trash-2" size="15"></i></button>
+        <input type="text" class="input-box asset-label" placeholder="Nama asset" value="${esc(label)}" />
+        <input type="text" class="input-box mono-box asset-id" placeholder="AssetID" value="${esc(idVal)}" />
+        <button type="button" class="btn-ghost remove-btn"><i data-lucide="trash-2" size="14"></i></button>
       </div>
     `;
-    row.querySelector(".remove-row-btn").addEventListener("click", () => row.remove());
-    assetList.appendChild(row);
+    el.querySelector(".remove-btn").addEventListener("click", () => el.remove());
+    assetList.appendChild(el);
     if (window.lucide) window.lucide.createIcons();
   }
 
-  addScriptRow("ReplicatedStorage", "");
-  addAssetRow("", "");
+  addScriptField("ReplicatedStorage", "");
+  addAssetField("", "");
 
-  addScriptBtn.addEventListener("click", () => addScriptRow("ServerScriptService", ""));
-  addAssetBtn.addEventListener("click", () => addAssetRow("", ""));
+  document.getElementById("addScriptBtn").addEventListener("click", () => addScriptField("ServerScriptService", ""));
+  document.getElementById("addAssetBtn").addEventListener("click", () => addAssetField("", ""));
 
   document.getElementById("uploadForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-
-    const tags = upTags.value
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map((t) => (t.startsWith("#") ? t : `#${t}`));
-
+    const tags = upTags.value.split(/[\s,]+/).filter(Boolean).map((t) => (t.startsWith("#") ? t : `#${t}`));
     const scripts = Array.from(document.querySelectorAll(".script-row"))
       .map((r) => ({
         locationLabel: r.querySelector(".script-loc").value.trim() || "Script",
@@ -445,20 +472,17 @@ function initUpload() {
       }))
       .filter((a) => a.id);
 
-    const thumbs = croppedThumbs.length
-      ? croppedThumbs
-      : ["https://placehold.co/1280x720/1d1e23/3b82f6?text=slshare.xyz"];
+    const thumbs = thumbs16x9.length ? thumbs16x9 : ["https://placehold.co/1280x720/1d1e23/3b82f6?text=slshare.xyz"];
+    const glossColor = await extractGlossColor(thumbs[0]);
 
-    const glowColor = await extractDominantGlow(thumbs[0]);
-
-    const post = {
+    const newPost = {
       id: "sl-" + Date.now(),
       title: document.getElementById("upTitle").value.trim(),
       description: document.getElementById("upDesc").value.trim(),
       category: upCategory.value,
       tags: tags.length ? tags : ["#roblox"],
       thumbnails: thumbs,
-      glowColor,
+      glossColor,
       tutorialUrl: document.getElementById("upTutorial").value.trim(),
       websiteUrl: upCategory.value === "Website" ? document.getElementById("upWebsite").value.trim() : "",
       scripts,
@@ -472,151 +496,168 @@ function initUpload() {
     };
 
     const posts = loadPosts();
-    posts.unshift(post);
+    posts.unshift(newPost);
     savePosts(posts);
-    window.location.href = `post.html?id=${post.id}`;
+    window.location.href = `post.html?id=${newPost.id}`;
   });
 }
 
-/* ================= POST DETAIL PAGE ================= */
+/* ================= POST DETAIL (ROBLOX CAROUSEL + ZOOM LIGHTBOX + SYNTAX) ================= */
 function initPostDetail() {
   const container = document.getElementById("postDetailView");
-  const id = new URLSearchParams(window.location.search).get("id");
-  const posts = loadPosts();
-  const idx = posts.findIndex((p) => p.id === id);
+  const lightbox = document.getElementById("thumbLightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const closeLightboxBtn = document.getElementById("closeLightboxBtn");
 
-  if (idx === -1) {
-    container.innerHTML = `<p>Postingan tidak ditemukan. <a href="index.html" style="color:var(--accent);">Kembali</a></p>`;
-    return;
-  }
+  container.innerHTML = `
+    <div class="skel" style="aspect-ratio:16/9; width:100%; border-radius:16px; margin-bottom:14px;"></div>
+    <div class="skel" style="height:24px; width:70%; margin-bottom:10px;"></div>
+    <div class="skel" style="height:90px; width:100%;"></div>
+  `;
 
-  const post = posts[idx];
-  post.views = (post.views || 0) + 1;
-  savePosts(posts);
+  setTimeout(() => {
+    const id = new URLSearchParams(window.location.search).get("id");
+    const posts = loadPosts();
+    const idx = posts.findIndex((p) => p.id === id);
 
-  let activeThumbIndex = 0;
+    if (idx === -1) {
+      container.innerHTML = `<p>Postingan tidak ditemukan. <a href="index.html" style="color:var(--accent);">Kembali</a></p>`;
+      return;
+    }
 
-  function render() {
-    const userState = getUserState();
-    const isLiked = userState.liked.includes(post.id);
-    const isFav = userState.favorited.includes(post.id);
+    const post = posts[idx];
+    post.views = (post.views || 0) + 1;
+    savePosts(posts);
+
     const thumbs = post.thumbnails && post.thumbnails.length ? post.thumbnails : ["https://placehold.co/1280x720/1d1e23/3b82f6?text=slshare.xyz"];
-    const mainThumb = thumbs[activeThumbIndex] || thumbs[0];
+    let slideIndex = 0;
+    let autoSlideTimer = null;
 
-    container.innerHTML = `
-      <!-- Preview Thumbnail 16:9 + Multi Thumbnail -->
-      <div class="thumb-wrap" style="margin-bottom:10px;">
-        <img src="${mainThumb}" alt="${esc(post.title)}" class="card-thumb" style="border-radius:16px;" />
-        <div class="card-gloss-glow" style="--glow-color:${esc(post.glowColor || "rgba(59,130,246,0.34)")};"></div>
-      </div>
+    function openZoom(src) {
+      if (!lightbox || !lightboxImg) return;
+      lightboxImg.src = src;
+      lightbox.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
 
-      ${thumbs.length > 1 ? `
-        <div class="preview-strip" style="margin-bottom:16px;">
-          ${thumbs.map((src, i) => `
-            <div class="preview-item thumb-select-btn" data-i="${i}" style="cursor:pointer; border-color:${i === activeThumbIndex ? "var(--accent)" : "var(--border-glass)"};">
-              <img src="${src}" alt="Slide ${i + 1}" />
+    function closeZoom() {
+      if (!lightbox) return;
+      lightbox.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    closeLightboxBtn?.addEventListener("click", closeZoom);
+    lightbox?.addEventListener("click", (e) => {
+      if (e.target === lightbox || e.target === document.getElementById("lightboxStage")) closeZoom();
+    });
+
+    function render() {
+      clearInterval(autoSlideTimer);
+      const st = getUserState();
+      const liked = st.liked.includes(post.id);
+      const fav = st.favorited.includes(post.id);
+
+      container.innerHTML = `
+        <!-- Carousel ala Roblox + titik indikator di bawah + klik untuk zoom -->
+        <div class="roblox-carousel" id="robloxCarousel">
+          <img id="carouselActiveImg" src="${thumbs[slideIndex]}" alt="${esc(post.title)}" />
+          ${thumbs.length > 1 ? `
+            <div class="carousel-dots" id="carouselDots">
+              ${thumbs.map((_, i) => `<button type="button" class="carousel-dot ${i === slideIndex ? "active" : ""}" data-dot="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}
             </div>
-          `).join("")}
+          ` : ""}
         </div>
-      ` : ""}
 
-      <!-- Kategori & Tagar -->
-      <div class="meta-inline" style="margin-bottom:8px;">
-        <span class="cat-pill">${esc(post.category)}</span>
-        ${(post.tags || []).map((t) => `<span class="hash-tag">${esc(t)}</span>`).join("")}
-      </div>
+        <!-- Kategori di samping tagar -->
+        <div class="meta-inline" style="margin-top:14px;">
+          <span class="cat-pill">${esc(post.category)}</span>
+          ${(post.tags || []).slice(0, 3).map((t) => `<span class="hash-tag">${esc(t)}</span>`).join("")}
+        </div>
 
-      <!-- Judul -->
-      <h1 class="post-hero-title" style="font-size:1.38rem; line-height:1.3;">${esc(post.title)}</h1>
+        <!-- Judul -->
+        <h1 class="post-hero-title" style="font-size:1.36rem; line-height:1.3; margin-top:8px;">${esc(post.title)}</h1>
 
-      <!-- Username Uploader & Tanggal Postingan di bawah judul -->
-      <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text-secondary); margin-top:6px;">
-        <span>@${esc(post.author)}</span>
-        <span>•</span>
-        <span>${esc(post.createdAt)}</span>
-      </div>
+        <!-- Username uploader & tanggal postingan -->
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text-secondary); margin-top:6px;">
+          <span>@${esc(post.author)}</span>
+          <span>•</span>
+          <span>${esc(post.createdAt)}</span>
+        </div>
 
-      <!-- View, Like, Favorit, Bagikan di bawah uploader -->
-      <div class="stats-bar">
-        <div class="stat-chip"><i data-lucide="eye" size="15"></i> <span>${post.views}</span></div>
-        <button class="btn-ghost ${isLiked ? "active-state" : ""}" id="likePostBtn">
-          <i data-lucide="heart" size="15"></i> <span>${post.likes}</span>
-        </button>
-        <button class="btn-ghost ${isFav ? "active-state" : ""}" id="favPostBtn">
-          <i data-lucide="bookmark" size="15"></i> <span>${post.favorites}</span>
-        </button>
-        <button class="btn-ghost" id="sharePostBtn">
-          <i data-lucide="share-2" size="15"></i> <span>Bagikan</span>
-        </button>
-      </div>
-
-      <!-- Deskripsi -->
-      <div class="section-card">
-        <div class="form-label">Deskripsi</div>
-        <p style="font-size:0.88rem; line-height:1.6;">${esc(post.description)}</p>
-      </div>
-
-      <!-- Tombol Tutorial & Link Website di bawahnya -->
-      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
-        ${post.tutorialUrl ? `
-          <a href="${esc(post.tutorialUrl)}" target="_blank" rel="noopener" class="btn-main">
-            <i data-lucide="play-circle" size="17"></i> Tutorial
-          </a>
+        <!-- Tagar dipisah di bawah username -->
+        ${(post.tags || []).length > 3 ? `
+          <div class="meta-inline" style="margin-top:8px;">
+            ${post.tags.slice(3).map((t) => `<span class="hash-tag">${esc(t)}</span>`).join("")}
+          </div>
         ` : ""}
-        ${post.websiteUrl ? `
-          <a href="${esc(post.websiteUrl)}" target="_blank" rel="noopener" class="btn-ghost" style="justify-content:center; padding:11px;">
-            <i data-lucide="external-link" size="16"></i> Buka Website
-          </a>
-        ` : ""}
-      </div>
 
-      <!-- Bagian Script (Multi + Label Lokasi Kustom) -->
-      ${(post.scripts || []).length ? `
-        <div class="section-card">
-          <div class="form-label">Script</div>
-          ${post.scripts.map((sc, sIdx) => `
-            <div class="code-block-card">
-              <div class="code-block-header">
-                <span>${esc(sc.locationLabel || "Script")}</span>
-                <button type="button" class="mini-action-btn copy-script-btn" data-sidx="${sIdx}">
-                  <i data-lucide="copy" size="13"></i> Salin
-                </button>
-              </div>
-              <pre class="code-block-pre">${esc(sc.code)}</pre>
-            </div>
-          `).join("")}
-        </div>
-      ` : ""}
-
-      <!-- Bagian AssetID (Multi) -->
-      ${(post.assets || []).length ? `
-        <div class="section-card">
-          <div class="form-label">AssetID</div>
-          ${post.assets.map((as) => `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; margin-bottom:8px;">
-              <div>
-                <div style="font-size:0.76rem; color:var(--text-secondary);">${esc(as.label)}</div>
-                <div class="mono-box" style="font-weight:600;">${esc(as.id)}</div>
-              </div>
-              <button type="button" class="mini-action-btn copy-asset-btn" data-id="${esc(as.id)}">
-                <i data-lucide="copy" size="13"></i> Salin
-              </button>
-            </div>
-          `).join("")}
-        </div>
-      ` : ""}
-
-      <!-- Komentar di paling bawah -->
-      <div class="section-card" style="margin-bottom:0;">
-        <div class="form-label">Komentar (${(post.comments || []).length})</div>
-        <form id="commentForm" style="display:flex; gap:8px; margin-bottom:14px;">
-          <input type="text" id="commentInput" class="input-box" placeholder="Tulis komentar..." required />
-          <button type="submit" class="btn-main">
-            <i data-lucide="corner-down-right" size="16"></i>
+        <!-- View, Like, Favorit di kiri & tombol Bagikan (hanya icon) di kanan -->
+        <div class="stats-row-wrap">
+          <div class="stats-left">
+            <div class="stat-chip"><i data-lucide="eye" size="15"></i> <span>${post.views}</span></div>
+            <button type="button" class="btn-ghost ${liked ? "active-state" : ""}" id="likeBtn">
+              <i data-lucide="heart" size="15"></i> <span>${post.likes}</span>
+            </button>
+            <button type="button" class="btn-ghost ${fav ? "active-state" : ""}" id="favBtn">
+              <i data-lucide="bookmark" size="15"></i> <span>${post.favorites}</span>
+            </button>
+          </div>
+          <button type="button" class="circle-btn" id="shareIconBtn" title="Bagikan" aria-label="Bagikan">
+            <i data-lucide="share-2" size="16"></i>
           </button>
-        </form>
+        </div>
 
-        <div id="commentsContainer">
+        <div class="section-card">
+          <div class="form-label">Deskripsi</div>
+          <p style="font-size:0.88rem; line-height:1.6;">${esc(post.description)}</p>
+        </div>
+
+        <!-- Tombol Tutorial & Website -->
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+          ${post.tutorialUrl ? `<a href="${esc(post.tutorialUrl)}" target="_blank" rel="noopener" class="btn-main"><i data-lucide="play-circle" size="17"></i> Tutorial</a>` : ""}
+          ${post.websiteUrl ? `<a href="${esc(post.websiteUrl)}" target="_blank" rel="noopener" class="btn-ghost" style="justify-content:center; padding:11px;"><i data-lucide="external-link" size="16"></i> Kunjungi Website</a>` : ""}
+        </div>
+
+        <!-- Script dengan Syntax Color -->
+        ${(post.scripts || []).length ? `
+          <div class="section-card">
+            <div class="form-label">Script</div>
+            ${post.scripts.map((sc, sIdx) => `
+              <div class="code-block-card">
+                <div class="code-block-header">
+                  <span>${esc(sc.locationLabel || "Script")}</span>
+                  <button type="button" class="mini-btn copy-sc" data-sidx="${sIdx}"><i data-lucide="copy" size="12"></i> Salin</button>
+                </div>
+                <pre class="code-block-pre">${highlightScript(sc.code)}</pre>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <!-- AssetID -->
+        ${(post.assets || []).length ? `
+          <div class="section-card">
+            <div class="form-label">AssetID</div>
+            ${post.assets.map((a) => `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; margin-bottom:8px;">
+                <div>
+                  <div style="font-size:0.75rem; color:var(--text-secondary);">${esc(a.label)}</div>
+                  <div class="mono-box" style="font-weight:600;">${esc(a.id)}</div>
+                </div>
+                <button type="button" class="mini-btn copy-as" data-id="${esc(a.id)}"><i data-lucide="copy" size="12"></i> Salin</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <!-- Komentar -->
+        <div class="section-card" style="margin-bottom:0;">
+          <div class="form-label">Komentar (${(post.comments || []).length})</div>
+          <form id="commentForm" style="display:flex; gap:8px; margin-bottom:14px;">
+            <input type="text" id="commentInput" class="input-box" placeholder="Tulis komentar..." required />
+            <button type="submit" class="btn-main"><i data-lucide="send" size="15"></i></button>
+          </form>
+
           ${!(post.comments || []).length
             ? `<p style="font-size:0.82rem; color:var(--text-secondary);">Belum ada komentar.</p>`
             : post.comments.map((c, cIdx) => `
@@ -625,144 +666,134 @@ function initPostDetail() {
                   <strong style="color:var(--text-primary);">@${esc(c.author)}</strong>
                   <span>${esc(c.time)}</span>
                 </div>
-                <div style="font-size:0.86rem; line-height:1.5;">${esc(c.text)}</div>
+                <div style="font-size:0.86rem;">${esc(c.text)}</div>
                 <div class="comment-actions">
-                  <button type="button" class="mini-action-btn c-like-btn" data-cidx="${cIdx}">
-                    <i data-lucide="thumbs-up" size="12"></i> ${c.likes || 0}
-                  </button>
-                  <button type="button" class="mini-action-btn c-reply-btn" data-cidx="${cIdx}">
-                    <i data-lucide="reply" size="12"></i> Balas
-                  </button>
+                  <button type="button" class="mini-btn c-like" data-cidx="${cIdx}"><i data-lucide="thumbs-up" size="12"></i> ${c.likes || 0}</button>
+                  <button type="button" class="mini-btn c-reply" data-cidx="${cIdx}"><i data-lucide="reply" size="12"></i> Balas</button>
                 </div>
                 ${(c.replies || []).length ? `
                   <div style="margin-top:8px; padding-left:10px; border-left:2px solid var(--border-glass);">
-                    ${c.replies.map((r) => `
-                      <div style="font-size:0.8rem; margin-top:6px;">
-                        <strong>@${esc(r.author)}</strong> <span style="color:var(--text-secondary); font-size:0.72rem;">• ${esc(r.time)}</span>
-                        <div>${esc(r.text)}</div>
-                      </div>
-                    `).join("")}
+                    ${c.replies.map((r) => `<div style="font-size:0.79rem; margin-top:5px;"><strong>@${esc(r.author)}</strong>: ${esc(r.text)}</div>`).join("")}
                   </div>
                 ` : ""}
               </div>
             `).join("")}
         </div>
-      </div>
-    `;
+      `;
 
-    container.querySelectorAll(".thumb-select-btn").forEach((el) => {
-      el.addEventListener("click", () => {
-        activeThumbIndex = Number(el.dataset.i);
-        render();
-      });
-    });
+      const carousel = document.getElementById("robloxCarousel");
+      const activeImg = document.getElementById("carouselActiveImg");
 
-    document.getElementById("likePostBtn")?.addEventListener("click", () => {
-      const st = getUserState();
-      const pos = st.liked.indexOf(post.id);
-      if (pos > -1) {
-        st.liked.splice(pos, 1);
-        post.likes = Math.max(0, (post.likes || 0) - 1);
-      } else {
-        st.liked.push(post.id);
-        post.likes = (post.likes || 0) + 1;
-      }
-      saveUserState(st);
-      posts[idx] = post;
-      savePosts(posts);
-      render();
-    });
-
-    document.getElementById("favPostBtn")?.addEventListener("click", () => {
-      const st = getUserState();
-      const pos = st.favorited.indexOf(post.id);
-      if (pos > -1) {
-        st.favorited.splice(pos, 1);
-        post.favorites = Math.max(0, (post.favorites || 0) - 1);
-      } else {
-        st.favorited.push(post.id);
-        post.favorites = (post.favorites || 0) + 1;
-      }
-      saveUserState(st);
-      posts[idx] = post;
-      savePosts(posts);
-      render();
-    });
-
-    document.getElementById("sharePostBtn")?.addEventListener("click", () => {
-      navigator.clipboard?.writeText(window.location.href);
-      alert("Link postingan disalin!");
-    });
-
-    container.querySelectorAll(".copy-script-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const sc = post.scripts[Number(btn.dataset.sidx)];
-        navigator.clipboard?.writeText(sc.code);
-        btn.innerHTML = `<i data-lucide="check" size="13"></i> Tersalin`;
-        if (window.lucide) window.lucide.createIcons();
-      });
-    });
-
-    container.querySelectorAll(".copy-asset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        navigator.clipboard?.writeText(btn.dataset.id);
-        btn.innerHTML = `<i data-lucide="check" size="13"></i> Tersalin`;
-        if (window.lucide) window.lucide.createIcons();
-      });
-    });
-
-    document.getElementById("commentForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("commentInput");
-      if (!inp.value.trim()) return;
-      post.comments.unshift({
-        id: "c-" + Date.now(),
-        author: getGuestName(),
-        time: "Baru saja",
-        text: inp.value.trim(),
-        likes: 0,
-        replies: []
-      });
-      posts[idx] = post;
-      savePosts(posts);
-      render();
-    });
-
-    container.querySelectorAll(".c-like-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const c = post.comments[Number(btn.dataset.cidx)];
-        c.likes = (c.likes || 0) + 1;
-        posts[idx] = post;
-        savePosts(posts);
-        render();
-      });
-    });
-
-    container.querySelectorAll(".c-reply-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const replyText = prompt("Balas komentar:");
-        if (!replyText || !replyText.trim()) return;
-        const c = post.comments[Number(btn.dataset.cidx)];
-        c.replies = c.replies || [];
-        c.replies.push({
-          author: getGuestName(),
-          time: "Baru saja",
-          text: replyText.trim()
+      function setSlide(nextIdx) {
+        slideIndex = (nextIdx + thumbs.length) % thumbs.length;
+        if (activeImg) activeImg.src = thumbs[slideIndex];
+        container.querySelectorAll(".carousel-dot").forEach((dot, dIdx) => {
+          dot.classList.toggle("active", dIdx === slideIndex);
         });
-        posts[idx] = post;
-        savePosts(posts);
-        render();
+      }
+
+      if (thumbs.length > 1) {
+        autoSlideTimer = setInterval(() => setSlide(slideIndex + 1), 3600);
+        container.querySelectorAll(".carousel-dot").forEach((dot) => {
+          dot.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setSlide(Number(dot.dataset.dot));
+          });
+        });
+      }
+
+      let touchStartX = 0;
+      carousel?.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+      carousel?.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 36 && thumbs.length > 1) {
+          setSlide(slideIndex + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      carousel?.addEventListener("click", () => openZoom(thumbs[slideIndex]));
+
+      document.getElementById("likeBtn")?.addEventListener("click", () => {
+        const cur = getUserState();
+        const i = cur.liked.indexOf(post.id);
+        if (i > -1) { cur.liked.splice(i, 1); post.likes = Math.max(0, post.likes - 1); }
+        else { cur.liked.push(post.id); post.likes += 1; }
+        saveUserState(cur); posts[idx] = post; savePosts(posts); render();
       });
-    });
 
-    if (window.lucide) window.lucide.createIcons();
-  }
+      document.getElementById("favBtn")?.addEventListener("click", () => {
+        const cur = getUserState();
+        const i = cur.favorited.indexOf(post.id);
+        if (i > -1) { cur.favorited.splice(i, 1); post.favorites = Math.max(0, post.favorites - 1); }
+        else { cur.favorited.push(post.id); post.favorites += 1; }
+        saveUserState(cur); posts[idx] = post; savePosts(posts); render();
+      });
 
-  render();
+      document.getElementById("shareIconBtn")?.addEventListener("click", () => {
+        navigator.clipboard?.writeText(window.location.href);
+        alert("Link postingan disalin!");
+      });
+
+      container.querySelectorAll(".copy-sc").forEach((b) => {
+        b.addEventListener("click", () => {
+          navigator.clipboard?.writeText(post.scripts[Number(b.dataset.sidx)].code);
+          b.innerHTML = `<i data-lucide="check" size="12"></i> Tersalin`;
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+
+      container.querySelectorAll(".copy-as").forEach((b) => {
+        b.addEventListener("click", () => {
+          navigator.clipboard?.writeText(b.dataset.id);
+          b.innerHTML = `<i data-lucide="check" size="12"></i> Tersalin`;
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+
+      document.getElementById("commentForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("commentInput");
+        if (!inp.value.trim()) return;
+        post.comments.unshift({ id: "c-" + Date.now(), author: getGuestName(), time: "Baru saja", text: inp.value.trim(), likes: 0, replies: [] });
+        posts[idx] = post; savePosts(posts); render();
+      });
+
+      container.querySelectorAll(".c-like").forEach((b) => {
+        b.addEventListener("click", () => {
+          const c = post.comments[Number(b.dataset.cidx)];
+          c.likes = (c.likes || 0) + 1;
+          posts[idx] = post; savePosts(posts); render();
+        });
+      });
+
+      container.querySelectorAll(".c-reply").forEach((b) => {
+        b.addEventListener("click", () => {
+          const txt = prompt("Balas komentar:");
+          if (!txt || !txt.trim()) return;
+          const c = post.comments[Number(b.dataset.cidx)];
+          c.replies = c.replies || [];
+          c.replies.push({ author: getGuestName(), time: "Baru saja", text: txt.trim() });
+          posts[idx] = post; savePosts(posts); render();
+        });
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    render();
+  }, 240);
 }
 
-/* ================= PROFILE PAGE ================= */
+/* ================= PROFILE ================= */
 function initProfile() {
+  const skel = document.getElementById("profileSkeleton");
+  const content = document.getElementById("profileContent");
+
+  setTimeout(() => {
+    if (skel) skel.style.display = "none";
+    if (content) content.style.display = "block";
+  }, 240);
+
   const heading = document.getElementById("profileHeading");
   const input = document.getElementById("guestNameInput");
   const saveBtn = document.getElementById("saveGuestNameBtn");
@@ -781,34 +812,36 @@ function initProfile() {
     renderLists();
   });
 
-  function cardTemplate(p) {
-    const thumb = (p.thumbnails && p.thumbnails[0]) || "https://placehold.co/1280x720/1d1e23/3b82f6?text=slshare.xyz";
-    return `
-      <a href="post.html?id=${esc(p.id)}" class="post-card">
-        <div class="thumb-wrap">
-          <img src="${thumb}" alt="${esc(p.title)}" class="card-thumb" />
-          <div class="card-gloss-glow" style="--glow-color:${esc(p.glowColor || "rgba(59,130,246,0.34)")};"></div>
-        </div>
-        <div class="card-body">
-          <div class="meta-inline">
-            <span class="cat-pill">${esc(p.category)}</span>
-          </div>
-          <h3 class="card-title">${esc(p.title)}</h3>
-        </div>
-      </a>
-    `;
-  }
-
   function renderLists() {
-    const allPosts = loadPosts();
-    const curName = getGuestName();
+    const all = loadPosts();
+    const cur = getGuestName();
     const st = getUserState();
+    const mine = all.filter((p) => p.author === cur);
+    const favs = all.filter((p) => st.favorited.includes(p.id));
 
-    const mine = allPosts.filter((p) => p.author === curName);
-    const favs = allPosts.filter((p) => st.favorited.includes(p.id));
+    const draw = (arr) =>
+      arr.length
+        ? arr
+            .map((p) => {
+              const thumb = (p.thumbnails && p.thumbnails[0]) || "https://placehold.co/1280x720/1d1e23/3b82f6?text=slshare.xyz";
+              return `
+                <a href="post.html?id=${esc(p.id)}" class="post-card">
+                  <div class="home-thumb-box">
+                    <img src="${thumb}" alt="${esc(p.title)}" />
+                    <div class="home-glossy-shadow" style="--gloss-color:${esc(p.glossColor || "rgba(59,130,246,0.36)")};"></div>
+                  </div>
+                  <div class="card-body">
+                    <div class="meta-inline"><span class="cat-pill">${esc(p.category)}</span></div>
+                    <h3 class="card-title">${esc(p.title)}</h3>
+                  </div>
+                </a>
+              `;
+            })
+            .join("")
+        : `<p style="color:var(--text-secondary);">Belum ada data.</p>`;
 
-    myGrid.innerHTML = mine.length ? mine.map(cardTemplate).join("") : `<p style="color:var(--text-secondary);">Belum ada postingan.</p>`;
-    favGrid.innerHTML = favs.length ? favs.map(cardTemplate).join("") : `<p style="color:var(--text-secondary);">Belum ada favorit.</p>`;
+    myGrid.innerHTML = draw(mine);
+    favGrid.innerHTML = draw(favs);
   }
 
   renderLists();
