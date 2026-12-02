@@ -14,7 +14,7 @@ const SEED_POSTS = [
   {
     id: "post-demo-1",
     title: "Glass Shiftlock & Wallhop",
-    description: "Camera & movement module for Roblox.\nSmooth controls for touch and keyboard.",
+    description: "Camera & movement module for Roblox.\nSmooth controls for touch and keyboard.\nEasy to configure inside any obby or tower place.\nIncludes clean sensitivity and toggle states.\nLightweight Luau implementation.",
     category: "Script",
     tags: ["#ui", "#obby", "#studiolite"],
     thumbnails: [
@@ -22,7 +22,7 @@ const SEED_POSTS = [
       "https://placehold.co/1280x720/064e3b/34d399?text=Slide+2",
       "https://placehold.co/1280x720/4c1d95/c084fc?text=Slide+3"
     ],
-    ambientGlow: "rgba(96, 165, 250, 0.7)",
+    ambientGlow: "rgba(96, 165, 250, 0.72)",
     tutorialUrl: "https://www.youtube.com",
     websiteUrl: "",
     scripts: [
@@ -52,36 +52,36 @@ const SEED_POSTS = [
 ];
 
 function getPostsData() {
-  const raw = localStorage.getItem("slshare_posts_v5");
+  const raw = localStorage.getItem("slshare_posts_v6");
   if (!raw) {
-    localStorage.setItem("slshare_posts_v5", JSON.stringify(SEED_POSTS));
+    localStorage.setItem("slshare_posts_v6", JSON.stringify(SEED_POSTS));
     return SEED_POSTS;
   }
   return JSON.parse(raw);
 }
 
 function savePostsData(list) {
-  localStorage.setItem("slshare_posts_v5", JSON.stringify(list));
+  localStorage.setItem("slshare_posts_v6", JSON.stringify(list));
 }
 
 function getProfileData() {
-  const raw = localStorage.getItem("slshare_profile_v5");
+  const raw = localStorage.getItem("slshare_profile_v6");
   return raw ? { ...DEFAULT_PROFILE, ...JSON.parse(raw) } : { ...DEFAULT_PROFILE };
 }
 
 function saveProfileData(prof) {
-  localStorage.setItem("slshare_profile_v5", JSON.stringify(prof));
+  localStorage.setItem("slshare_profile_v6", JSON.stringify(prof));
 }
 
 function getInteractions() {
   return JSON.parse(
-    localStorage.getItem("slshare_interactions_v5") ||
+    localStorage.getItem("slshare_interactions_v6") ||
       '{"likedPosts":[],"favoritedPosts":[],"likedComments":[]}'
   );
 }
 
 function saveInteractions(inter) {
-  localStorage.setItem("slshare_interactions_v5", JSON.stringify(inter));
+  localStorage.setItem("slshare_interactions_v6", JSON.stringify(inter));
 }
 
 function esc(v = "") {
@@ -90,7 +90,10 @@ function esc(v = "") {
   }[c]));
 }
 
-/* Simulasi fetch data + adaptasi jaringan lambat/ping tinggi + minimum skeleton */
+function countTotalComments(comments = []) {
+  return (comments || []).reduce((acc, c) => acc + 1 + ((c.replies && c.replies.length) || 0), 0);
+}
+
 async function fetchWithSkeletonDelay(taskFn, minSkeletonMs = 450) {
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   const isSlowNet = !navigator.onLine || (conn && (conn.rtt > 350 || /2g|slow-2g/.test(conn.effectiveType || "")));
@@ -180,15 +183,14 @@ function getAmbientGlowFromImage(dataUrl) {
         }
         resolve(`rgba(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)}, 0.72)`);
       } catch {
-        resolve("rgba(59, 130, 246, 0.65)");
+        resolve("rgba(59, 130, 246, 0.68)");
       }
     };
-    img.onerror = () => resolve("rgba(59, 130, 246, 0.65)");
+    img.onerror = () => resolve("rgba(59, 130, 246, 0.68)");
     img.src = dataUrl;
   });
 }
 
-/* GSAP hanya saat scroll ke bawah (tidak ada animasi saat scroll ke atas) */
 function initLenisOnly() {
   if (window.Lenis) {
     const lenis = new window.Lenis({ smoothWheel: true, duration: 1.05 });
@@ -206,13 +208,14 @@ function initLenisOnly() {
   }
 }
 
+/* GSAP hanya saat scroll ke bawah */
 function applyDownwardScrollGsap(selector) {
   if (!window.gsap || !window.ScrollTrigger) return;
   window.ScrollTrigger.getAll().forEach((st) => st.kill());
   let lastY = window.scrollY;
 
   window.gsap.utils.toArray(selector).forEach((el) => {
-    window.gsap.set(el, { y: 18, opacity: 0.4 });
+    window.gsap.set(el, { y: 18, opacity: 0.45 });
     window.ScrollTrigger.create({
       trigger: el,
       start: "top 92%",
@@ -242,7 +245,7 @@ function syncProfileHeaderBadges() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("slshare_theme_v5") || "dark";
+  const savedTheme = localStorage.getItem("slshare_theme_v6") || "dark";
   document.documentElement.setAttribute("data-theme", savedTheme);
 
   const themeStateEl = document.getElementById("menuThemeState");
@@ -299,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
   menuThemeBtn?.addEventListener("click", () => {
     const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("slshare_theme_v5", next);
+    localStorage.setItem("slshare_theme_v6", next);
     if (themeStateEl) themeStateEl.textContent = next === "dark" ? "Dark" : "Light";
   });
 
@@ -369,7 +372,7 @@ function initHomePage() {
           <a href="post.html?id=${esc(p.id)}" class="post-card">
             <div class="home-thumb-container">
               <img src="${thumb}" alt="${esc(p.title)}" class="home-thumb-img" loading="lazy" />
-              <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.68)")};"></div>
+              <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.72)")};"></div>
             </div>
             <div class="card-body">
               <div class="meta-inline">
@@ -566,7 +569,7 @@ function initPostPage() {
 
   const commentBackdrop = document.getElementById("commentSheetBackdrop");
   const commentSheet = document.getElementById("commentBottomSheet");
-  const commentDragZone = document.getElementById("commentDragZone");
+  const commentTopChrome = document.getElementById("commentTopChrome");
   const openCommentSheetBtn = document.getElementById("openCommentSheetBtn");
   const closeCommentSheetBtn = document.getElementById("closeCommentSheetBtn");
   const commentSheetTitle = document.getElementById("commentSheetTitle");
@@ -607,6 +610,24 @@ function initPostPage() {
     let descExpanded = false;
     let replyToCommentIdx = null;
 
+    function pulseButtonGsapLoop(el) {
+      if (!window.gsap || !el) return;
+      window.gsap.killTweensOf(el);
+      window.gsap.fromTo(
+        el,
+        { scale: 0.9, y: 1 },
+        {
+          scale: 1.08,
+          y: -2,
+          duration: 0.24,
+          repeat: 3,
+          yoyo: true,
+          ease: "sine.inOut",
+          clearProps: "transform"
+        }
+      );
+    }
+
     function openLightbox(src) {
       if (!lightboxModal || !lightboxImg) return;
       lightboxImg.src = src;
@@ -637,7 +658,7 @@ function initPostPage() {
         if (activeFill) activeFill.style.width = `${pct}%`;
 
         if (elapsed >= SLIDE_DURATION) {
-          goToSlide(currentSlide + 1);
+          goToSlide(currentSlide + 1, 1);
           return;
         }
         timerRaf = requestAnimationFrame(step);
@@ -645,17 +666,26 @@ function initPostPage() {
       timerRaf = requestAnimationFrame(step);
     }
 
-    function goToSlide(nextIdx) {
+    /* Animasi geser thumbnail ke kanan/kiri */
+    function goToSlide(nextIdx, dir = 1) {
       currentSlide = (nextIdx + thumbs.length) % thumbs.length;
       const imgEl = document.getElementById("carouselImgEl");
       if (imgEl) {
-        imgEl.style.opacity = "0.25";
-        imgEl.style.transform = "scale(0.985)";
+        const outX = dir >= 0 ? "-18%" : "18%";
+        const inX = dir >= 0 ? "18%" : "-18%";
+        imgEl.style.transition = "transform 0.2s ease, opacity 0.18s ease";
+        imgEl.style.transform = `translateX(${outX})`;
+        imgEl.style.opacity = "0.15";
+
         setTimeout(() => {
           imgEl.src = thumbs[currentSlide];
+          imgEl.style.transition = "none";
+          imgEl.style.transform = `translateX(${inX})`;
+          void imgEl.offsetWidth;
+          imgEl.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease";
+          imgEl.style.transform = "translateX(0)";
           imgEl.style.opacity = "1";
-          imgEl.style.transform = "scale(1)";
-        }, 110);
+        }, 160);
       }
       view.querySelectorAll(".pill-dot-btn").forEach((btn, i) => {
         btn.classList.toggle("active", i === currentSlide);
@@ -668,7 +698,7 @@ function initPostPage() {
     function renderCommentsSheet() {
       const inter = getInteractions();
       const comments = post.comments || [];
-      commentSheetTitle.textContent = `${comments.length} Comments`;
+      commentSheetTitle.textContent = `${countTotalComments(comments)} Comments`;
 
       if (!comments.length) {
         commentSheetList.innerHTML = `<p style="font-size:0.82rem; color:var(--text-secondary); text-align:center; padding:18px 0;">No comments yet.</p>`;
@@ -687,10 +717,10 @@ function initPostPage() {
               </div>
               <div style="font-size:0.86rem; line-height:1.45;">${esc(c.text)}</div>
               <div style="display:flex; gap:8px; margin-top:8px;">
-                <button type="button" class="btn-secondary-glass cm-like-btn ${isLiked ? "active" : ""}" data-cidx="${cIdx}" style="padding:4px 9px; font-size:0.73rem;">
+                <button type="button" class="btn-secondary-glass cm-like-btn ${isLiked ? "active" : ""}" data-cidx="${cIdx}" style="padding:4px 10px; font-size:0.73rem;">
                   <i data-lucide="thumbs-up" size="12"></i> <span>${c.likes || 0}</span>
                 </button>
-                <button type="button" class="btn-secondary-glass cm-reply-btn" data-cidx="${cIdx}" style="padding:4px 9px; font-size:0.73rem;">
+                <button type="button" class="btn-secondary-glass cm-reply-btn" data-cidx="${cIdx}" style="padding:4px 10px; font-size:0.73rem;">
                   <i data-lucide="reply" size="12"></i> Reply
                 </button>
               </div>
@@ -711,6 +741,7 @@ function initPostPage() {
 
       commentSheetList.querySelectorAll(".cm-like-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          pulseButtonGsapLoop(btn);
           const cIdx = Number(btn.dataset.cidx);
           const c = post.comments[cIdx];
           const cid = c.id || `${post.id}-c-${cIdx}`;
@@ -728,6 +759,7 @@ function initPostPage() {
 
       commentSheetList.querySelectorAll(".cm-reply-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          pulseButtonGsapLoop(btn);
           replyToCommentIdx = Number(btn.dataset.cidx);
           const target = post.comments[replyToCommentIdx];
           replyingIndicator.style.display = "flex";
@@ -740,15 +772,19 @@ function initPostPage() {
     }
 
     function openCommentsSheet() {
-      commentBackdrop?.classList.add("open");
-      commentSheet?.classList.remove("expanded");
+      if (!commentBackdrop || !commentSheet) return;
+      commentBackdrop.classList.add("open");
+      commentSheet.classList.remove("expanded");
+      commentSheet.style.height = "";
       document.body.style.overflow = "hidden";
       renderCommentsSheet();
     }
 
     function closeCommentsSheet() {
-      commentBackdrop?.classList.remove("open");
-      commentSheet?.classList.remove("expanded");
+      if (!commentBackdrop || !commentSheet) return;
+      commentBackdrop.classList.remove("open");
+      commentSheet.classList.remove("expanded");
+      commentSheet.style.height = "";
       document.body.style.overflow = "";
     }
 
@@ -757,53 +793,56 @@ function initPostPage() {
       replyingIndicator.style.display = "none";
     });
 
-    openCommentSheetBtn?.addEventListener("click", openCommentsSheet);
+    openCommentSheetBtn?.addEventListener("click", () => {
+      pulseButtonGsapLoop(openCommentSheetBtn);
+      openCommentsSheet();
+    });
+
     closeCommentSheetBtn?.addEventListener("click", closeCommentsSheet);
 
     commentBackdrop?.addEventListener("click", (e) => {
       if (e.target === commentBackdrop) closeCommentsSheet();
     });
 
+    /* Drag real-time mulus tanpa lompat tiba-tiba saat dilepas */
+    let isDraggingComment = false;
     let dragStartY = 0;
-    const handleDragStart = (e) => {
-      if (window.innerWidth >= 960) return;
+    let dragStartHeight = 0;
+
+    commentTopChrome?.addEventListener("pointerdown", (e) => {
+      if (window.innerWidth >= 960 || e.target.closest("#closeCommentSheetBtn")) return;
+      isDraggingComment = true;
       dragStartY = e.clientY;
-    };
-    const handleDragEnd = (e) => {
-      if (window.innerWidth >= 960) return;
+      dragStartHeight = commentSheet.getBoundingClientRect().height;
+      commentSheet.style.transition = "none";
+      commentTopChrome.setPointerCapture?.(e.pointerId);
+    });
+
+    commentTopChrome?.addEventListener("pointermove", (e) => {
+      if (!isDraggingComment || window.innerWidth >= 960) return;
       const dy = e.clientY - dragStartY;
-      const isExpanded = commentSheet?.classList.contains("expanded");
-      const atTop = (commentSheetList?.scrollTop || 0) <= 2;
+      const nextH = Math.max(110, Math.min(window.innerHeight * 0.92, dragStartHeight + dy));
+      commentSheet.style.height = `${nextH}px`;
+    });
 
-      if (dy < -42 && !isExpanded) {
-        commentSheet?.classList.add("expanded");
-      } else if (dy > 42) {
-        if (isExpanded && atTop) {
-          commentSheet.classList.remove("expanded");
-        } else if (!isExpanded) {
-          closeCommentsSheet();
-        }
+    const finishCommentDrag = () => {
+      if (!isDraggingComment || window.innerWidth >= 960) return;
+      isDraggingComment = false;
+      commentSheet.style.transition = "";
+      const h = commentSheet.getBoundingClientRect().height;
+      if (h < 130) {
+        closeCommentsSheet();
+      } else if (h > window.innerHeight * 0.62) {
+        commentSheet.classList.add("expanded");
+        commentSheet.style.height = "";
+      } else {
+        commentSheet.classList.remove("expanded");
+        commentSheet.style.height = `${Math.max(window.innerHeight * 0.3333, h)}px`;
       }
     };
 
-    commentDragZone?.addEventListener("pointerdown", handleDragStart);
-    commentDragZone?.addEventListener("pointerup", handleDragEnd);
-
-    let listTouchStartY = 0;
-    commentSheetList?.addEventListener("touchstart", (e) => {
-      listTouchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    commentSheetList?.addEventListener("touchend", (e) => {
-      if (window.innerWidth >= 960) return;
-      const dy = e.changedTouches[0].clientY - listTouchStartY;
-      if (dy > 55 && commentSheetList.scrollTop <= 0) {
-        if (commentSheet?.classList.contains("expanded")) {
-          commentSheet.classList.remove("expanded");
-        } else {
-          closeCommentsSheet();
-        }
-      }
-    }, { passive: true });
+    commentTopChrome?.addEventListener("pointerup", finishCommentDrag);
+    commentTopChrome?.addEventListener("pointercancel", finishCommentDrag);
 
     sheetCommentForm?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -840,7 +879,7 @@ function initPostPage() {
 
     function isDescOverflowing() {
       const lines = (post.description || "").split("\n").length;
-      return lines > 6 || (post.description || "").length > 260;
+      return lines > 4 || (post.description || "").length > 160;
     }
 
     function renderPostPage() {
@@ -852,6 +891,7 @@ function initPostPage() {
       view.innerHTML = `
         <div class="post-carousel-stage" id="postCarouselStage">
           <img id="carouselImgEl" src="${thumbs[currentSlide]}" alt="${esc(post.title)}" class="post-carousel-slide" />
+          <div class="post-carousel-glow" style="--ambient-color:${esc(post.ambientGlow || "rgba(59,130,246,0.68)")};"></div>
           ${thumbs.length > 1 ? `
             <button type="button" class="desktop-nav-arrow prev" id="prevSlideBtn" title="Prev">
               <i data-lucide="chevron-left" size="18"></i>
@@ -909,14 +949,14 @@ function initPostPage() {
           <p style="font-size:0.88rem; line-height:1.6;">
             <span>${esc(post.description)}</span>
             ${showSeeMore ? `
-              <button type="button" class="see-more-inline-btn" id="toggleDescBtn">${descExpanded ? "Less" : "See more"}</button>
+              <button type="button" class="see-more-inline-btn" id="toggleDescBtn">${descExpanded ? "Less" : "...More"}</button>
             ` : ""}
           </p>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
-          ${post.tutorialUrl ? `<a href="${esc(post.tutorialUrl)}" target="_blank" rel="noopener" class="btn-primary-glass"><i data-lucide="play-circle" size="17"></i> Tutorial</a>` : ""}
-          ${post.websiteUrl ? `<a href="${esc(post.websiteUrl)}" target="_blank" rel="noopener" class="btn-secondary-glass" style="justify-content:center; padding:11px;"><i data-lucide="external-link" size="16"></i> Website</a>` : ""}
+          ${post.tutorialUrl ? `<a href="${esc(post.tutorialUrl)}" target="_blank" rel="noopener" class="btn-primary-glass post-gsap-btn"><i data-lucide="play-circle" size="17"></i> Tutorial</a>` : ""}
+          ${post.websiteUrl ? `<a href="${esc(post.websiteUrl)}" target="_blank" rel="noopener" class="btn-secondary-glass post-gsap-btn" style="justify-content:center; padding:11px;"><i data-lucide="external-link" size="16"></i> Website</a>` : ""}
         </div>
 
         ${(post.scripts || []).length ? `
@@ -928,6 +968,7 @@ function initPostPage() {
                   <span>${esc(sc.locationLabel || "Script")}</span>
                   <button type="button" class="copy-icon-btn copy-sc-btn" data-sidx="${sIdx}" title="Copy">
                     <i data-lucide="copy" size="14"></i>
+                    <span class="copied-expand-text">copied</span>
                   </button>
                 </div>
                 <div class="script-scroll-area">${highlightCode(sc.code)}</div>
@@ -947,6 +988,7 @@ function initPostPage() {
                 </div>
                 <button type="button" class="copy-icon-btn copy-as-btn" data-id="${esc(a.id)}" title="Copy">
                   <i data-lucide="copy" size="14"></i>
+                  <span class="copied-expand-text">copied</span>
                 </button>
               </div>
             `).join("")}
@@ -959,29 +1001,36 @@ function initPostPage() {
       stage?.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
       stage?.addEventListener("touchend", (e) => {
         const dx = e.changedTouches[0].clientX - touchX;
-        if (Math.abs(dx) > 36 && thumbs.length > 1) goToSlide(currentSlide + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 36 && thumbs.length > 1) {
+          const dir = dx < 0 ? 1 : -1;
+          goToSlide(currentSlide + dir, dir);
+        }
       }, { passive: true });
 
       stage?.addEventListener("click", () => openLightbox(thumbs[currentSlide]));
 
       document.getElementById("prevSlideBtn")?.addEventListener("click", (e) => {
         e.stopPropagation();
-        goToSlide(currentSlide - 1);
+        pulseButtonGsapLoop(e.currentTarget);
+        goToSlide(currentSlide - 1, -1);
       });
 
       document.getElementById("nextSlideBtn")?.addEventListener("click", (e) => {
         e.stopPropagation();
-        goToSlide(currentSlide + 1);
+        pulseButtonGsapLoop(e.currentTarget);
+        goToSlide(currentSlide + 1, 1);
       });
 
       view.querySelectorAll(".pill-dot-btn").forEach((dot) => {
         dot.addEventListener("click", (e) => {
           e.stopPropagation();
-          goToSlide(Number(dot.dataset.dot));
+          const targetIdx = Number(dot.dataset.dot);
+          goToSlide(targetIdx, targetIdx >= currentSlide ? 1 : -1);
         });
       });
 
-      document.getElementById("toggleDescBtn")?.addEventListener("click", () => {
+      document.getElementById("toggleDescBtn")?.addEventListener("click", (e) => {
+        pulseButtonGsapLoop(e.currentTarget);
         descExpanded = !descExpanded;
         const card = document.getElementById("descExpandCard");
         const btn = document.getElementById("toggleDescBtn");
@@ -989,10 +1038,11 @@ function initPostPage() {
           card.classList.toggle("desc-full-wrap", descExpanded);
           card.classList.toggle("desc-clamped-wrap", !descExpanded);
         }
-        if (btn) btn.textContent = descExpanded ? "Less" : "See more";
+        if (btn) btn.textContent = descExpanded ? "Less" : "...More";
       });
 
-      document.getElementById("likePostBtn")?.addEventListener("click", () => {
+      document.getElementById("likePostBtn")?.addEventListener("click", (e) => {
+        pulseButtonGsapLoop(e.currentTarget);
         const cur = getInteractions();
         const i = cur.likedPosts.indexOf(post.id);
         if (i > -1) { cur.likedPosts.splice(i, 1); post.likes = Math.max(0, post.likes - 1); }
@@ -1003,7 +1053,8 @@ function initPostPage() {
         renderPostPage();
       });
 
-      document.getElementById("favPostBtn")?.addEventListener("click", () => {
+      document.getElementById("favPostBtn")?.addEventListener("click", (e) => {
+        pulseButtonGsapLoop(e.currentTarget);
         const cur = getInteractions();
         const i = cur.favoritedPosts.indexOf(post.id);
         if (i > -1) { cur.favoritedPosts.splice(i, 1); post.favorites = Math.max(0, post.favorites - 1); }
@@ -1014,22 +1065,22 @@ function initPostPage() {
         renderPostPage();
       });
 
-      document.getElementById("shareIconOnlyBtn")?.addEventListener("click", () => {
+      document.getElementById("shareIconOnlyBtn")?.addEventListener("click", (e) => {
+        pulseButtonGsapLoop(e.currentTarget);
         navigator.clipboard?.writeText(window.location.href);
         alert("Link copied.");
       });
 
-      function triggerCopyAnimation(btn, textToCopy) {
+      function triggerCopyExpand(btn, textToCopy) {
         navigator.clipboard?.writeText(textToCopy);
-        btn.classList.remove("animating");
-        void btn.offsetWidth;
-        btn.classList.add("animating");
-        btn.innerHTML = `<i data-lucide="check" size="14"></i> <span>copied</span>`;
+        pulseButtonGsapLoop(btn);
+        btn.classList.add("is-copied");
+        btn.innerHTML = `<i data-lucide="check" size="14"></i><span class="copied-expand-text">copied</span>`;
         if (window.lucide) window.lucide.createIcons();
 
         setTimeout(() => {
-          btn.classList.remove("animating");
-          btn.innerHTML = `<i data-lucide="copy" size="14"></i>`;
+          btn.classList.remove("is-copied");
+          btn.innerHTML = `<i data-lucide="copy" size="14"></i><span class="copied-expand-text">copied</span>`;
           if (window.lucide) window.lucide.createIcons();
         }, 3000);
       }
@@ -1037,12 +1088,12 @@ function initPostPage() {
       view.querySelectorAll(".copy-sc-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const sc = post.scripts[Number(btn.dataset.sidx)];
-          triggerCopyAnimation(btn, sc.code);
+          triggerCopyExpand(btn, sc.code);
         });
       });
 
       view.querySelectorAll(".copy-as-btn").forEach((btn) => {
-        btn.addEventListener("click", () => triggerCopyAnimation(btn, btn.dataset.id));
+        btn.addEventListener("click", () => triggerCopyExpand(btn, btn.dataset.id));
       });
 
       applyDownwardScrollGsap(".glass-subcard");
@@ -1125,7 +1176,7 @@ function initProfilePage() {
           <a href="post.html?id=${esc(p.id)}" class="post-card">
             <div class="home-thumb-container">
               <img src="${thumb}" alt="${esc(p.title)}" class="home-thumb-img" />
-              <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.68)")};"></div>
+              <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.72)")};"></div>
             </div>
             <div class="card-body">
               <div class="meta-inline"><span class="cat-badge">${esc(p.category)}</span></div>
@@ -1166,7 +1217,10 @@ function initProfilePage() {
   });
 
   let editDragStartY = 0;
-  editDragZone?.addEventListener("pointerdown", (e) => { editDragStartY = e.clientY; });
+  editDragZone?.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("#closeEditSheetBtn")) return;
+    editDragStartY = e.clientY;
+  });
   editDragZone?.addEventListener("pointerup", (e) => {
     if (e.clientY - editDragStartY > 45) closeEditSheet();
   });
