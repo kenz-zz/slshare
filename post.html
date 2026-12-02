@@ -74,16 +74,20 @@
 
   <div class="comment-sheet-backdrop" id="commentSheetBackdrop">
     <div class="comment-bottom-sheet" id="commentBottomSheet">
-      <div class="sheet-top-gradient-zone" id="commentDragZone">
-        <div class="sheet-drag-bar"></div>
+      <div class="comment-top-chrome" id="commentTopChrome">
+        <div class="sheet-drag-zone" id="commentDragZone">
+          <div class="sheet-drag-bar"></div>
+        </div>
+        <div class="sheet-header">
+          <strong id="commentSheetTitle" style="font-size:0.94rem;">0 Comments</strong>
+          <button type="button" class="circle-btn" id="closeCommentSheetBtn" style="width:32px; height:32px;">
+            <i data-lucide="x" size="15"></i>
+          </button>
+        </div>
       </div>
-      <div class="sheet-header">
-        <strong id="commentSheetTitle" style="font-size:0.94rem;">0 Comments</strong>
-        <button type="button" class="circle-btn" id="closeCommentSheetBtn" style="width:32px; height:32px;">
-          <i data-lucide="x" size="15"></i>
-        </button>
-      </div>
+
       <div class="sheet-body-scroll" id="commentSheetList"></div>
+
       <div class="sheet-footer-input">
         <div id="replyingIndicator" style="display:none; align-items:center; justify-content:space-between; font-size:0.75rem; color:var(--accent); margin-bottom:6px;">
           <span id="replyingTargetText">Replying...</span>
