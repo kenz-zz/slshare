@@ -15,77 +15,129 @@
 
   <div class="navbar-wrapper">
     <nav class="navbar" id="mainNavbar">
-      <a href="index.html" class="brand">slshare<span class="dot-xyz">.xyz</span></a>
+      <a href="index.html" class="brand">slshare<span class="xyz-blue">.xyz</span></a>
       <div class="nav-actions">
-        <button class="circle-btn" id="openSearchBtn" title="Cari"><i data-lucide="search" size="17"></i></button>
-        <button class="circle-btn" id="notifOpenBtn" title="Notifikasi"><i data-lucide="bell" size="17"></i></button>
-        <button class="circle-btn" id="burgerBtn" title="Menu"><i data-lucide="menu" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openSearchBtn" title="Cari"><i data-lucide="search" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openNotifBtn" title="Notifikasi"><i data-lucide="bell" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openBurgerBtn" title="Menu"><i data-lucide="menu" size="17"></i></button>
       </div>
-      <div class="search-bar-inline">
-        <i data-lucide="search" size="16" style="color:var(--text-secondary); margin-left:4px;"></i>
+      <div class="search-overlay">
+        <button type="button" class="circle-btn" id="closeSearchBtn" title="Tutup"><i data-lucide="arrow-left" size="16"></i></button>
         <input type="text" id="searchInput" placeholder="Cari di beranda..." />
-        <button class="circle-btn" id="closeSearchBtn" title="Tutup"><i data-lucide="x" size="16"></i></button>
       </div>
     </nav>
   </div>
 
-  <div class="burger-menu" id="burgerMenu">
-    <a href="profile.html" class="burger-profile-link">
-      <img id="menuAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profil" />
+  <div class="burger-dropdown" id="burgerDropdown">
+    <a href="profile.html" class="burger-profile-card">
+      <img id="menuAvatarImg" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profil" />
       <div>
-        <div id="menuUsername" style="font-weight:700; font-size:0.86rem;">Guest_Builder</div>
-        <div style="font-size:0.72rem; color:var(--text-secondary);">Profil Aktif</div>
+        <div id="menuDisplayName" style="font-weight:700; font-size:0.86rem;">Guest Builder</div>
+        <div id="menuHandleText" style="font-size:0.72rem; color:var(--text-secondary);">@guest_builder</div>
       </div>
     </a>
-    <a href="index.html" class="burger-item"><span class="burger-item-left"><i data-lucide="home" size="16"></i> Beranda</span></a>
-    <a href="upload.html" class="burger-item"><span class="burger-item-left"><i data-lucide="upload" size="16"></i> Upload Postingan</span></a>
-    <button type="button" class="burger-item" id="themeToggleMenuBtn">
-      <span class="burger-item-left"><i data-lucide="sun-moon" size="16"></i> Ganti Tema</span>
-      <span id="themeLabelBadge" style="font-size:0.72rem; color:var(--text-secondary);">Dark</span>
+    <a href="index.html" class="burger-action"><span class="burger-action-left"><i data-lucide="home" size="16"></i> Beranda</span></a>
+    <a href="upload.html" class="burger-action"><span class="burger-action-left"><i data-lucide="upload" size="16"></i> Upload</span></a>
+    <button type="button" class="burger-action" id="menuThemeBtn">
+      <span class="burger-action-left"><i data-lucide="sun-moon" size="16"></i> Tema</span>
+      <span id="menuThemeState" style="font-size:0.72rem; color:var(--text-secondary);">Gelap</span>
     </button>
   </div>
 
-  <div class="notif-page-modal" id="notifModal">
-    <div class="notif-page-sheet">
+  <div class="notif-modal" id="notifModal">
+    <div class="notif-panel">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <h2 style="font-size:1.15rem;">Notifikasi</h2>
+        <h2 style="font-size:1.12rem;">Notifikasi</h2>
         <button type="button" class="circle-btn" id="closeNotifBtn"><i data-lucide="x" size="17"></i></button>
       </div>
-      <div class="section-card" style="margin-bottom:0; text-align:center; padding:24px 14px;">
+      <div class="glass-subcard" style="margin-bottom:0; text-align:center; padding:24px 14px;">
         <div style="font-weight:700; font-size:0.9rem;">Belum ada notifikasi</div>
         <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">Sistem notifikasi belum tersedia untuk saat ini.</div>
       </div>
     </div>
   </div>
 
-  <main class="container">
-    <div class="panel" id="profileSkeleton">
-      <div class="skel" style="height:68px; width:68px; border-radius:50%; margin-bottom:14px;"></div>
-      <div class="skel" style="height:22px; width:40%; margin-bottom:12px;"></div>
-      <div class="skel" style="height:44px; width:100%;"></div>
-    </div>
-
-    <div id="profileContent" style="display:none;">
-      <div class="panel" style="margin-bottom:20px;">
-        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:14px;">
-          <img src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Avatar" style="width:66px; height:66px; border-radius:50%; border:1px solid var(--border-glass);" />
-          <div>
-            <h1 id="profileHeading" style="font-size:1.25rem;">Guest_Builder</h1>
-            <span class="cat-pill" style="margin-top:4px; display:inline-block;">Guest Mode</span>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="guestNameInput" class="input-box" placeholder="Nama tampilan Guest..." />
-          <button id="saveGuestNameBtn" class="btn-main">Simpan</button>
-        </div>
+  <!-- Sheet Edit Profil ala Komentar -->
+  <div class="edit-sheet-backdrop" id="editProfileBackdrop">
+    <div class="edit-bottom-sheet">
+      <div class="sheet-drag-zone">
+        <div class="sheet-drag-bar"></div>
+      </div>
+      <div class="sheet-header">
+        <strong style="font-size:0.95rem;">Edit Profil</strong>
+        <button type="button" class="circle-btn" id="closeEditSheetBtn" style="width:32px; height:32px;">
+          <i data-lucide="x" size="15"></i>
+        </button>
       </div>
 
-      <h2 style="font-size:1.05rem; margin-bottom:12px;">Postingan Saya</h2>
-      <div class="post-grid" id="myPostsGrid" style="margin-bottom:26px;"></div>
+      <form id="editProfileForm" style="padding-top:12px;">
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="editBannerUrl">Banner URL / Gambar</label>
+          <input type="text" id="editBannerUrl" class="glass-input" placeholder="https://..." />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="editAvatarUrl">Foto Profil (PP) URL</label>
+          <input type="text" id="editAvatarUrl" class="glass-input" placeholder="https://..." />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="editNameInput">Nama</label>
+          <input type="text" id="editNameInput" class="glass-input" required />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="editHandleInput">Username</label>
+          <input type="text" id="editHandleInput" class="glass-input" required />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="editBioInput">Bio</label>
+          <textarea id="editBioInput" class="glass-input" style="min-height:72px;"></textarea>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label class="field-label" for="editLinkBioInput">Tautan / Link Bio</label>
+          <input type="url" id="editLinkBioInput" class="glass-input" placeholder="https://..." />
+        </div>
+        <button type="submit" class="btn-primary-glass" style="width:100%;">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
 
-      <h2 style="font-size:1.05rem; margin-bottom:12px;">Favorit</h2>
-      <div class="post-grid" id="favPostsGrid"></div>
+  <main class="container">
+    <div class="glass-panel" id="profileSkeleton">
+      <div class="skeleton-box" style="height:140px; width:100%; margin-bottom:16px;"></div>
+      <div class="skeleton-box" style="height:24px; width:45%; margin-bottom:10px;"></div>
+      <div class="skeleton-box" style="height:60px; width:100%;"></div>
+    </div>
+
+    <div id="profileMainContent" style="display:none;">
+      <!-- Lebar sama persis dengan panel postingan -->
+      <div class="glass-panel" style="margin-bottom:18px;">
+        <img id="profBannerImg" src="https://placehold.co/1280x420/1b2438/60a5fa?text=slshare.xyz+Banner" alt="Banner" class="profile-banner-box" />
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <img id="profAvatarImg" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="PP" class="profile-avatar-lg" />
+          <button type="button" class="btn-secondary-glass" id="openEditProfileBtn">
+            <i data-lucide="edit-3" size="14"></i> Edit Profil
+          </button>
+        </div>
+
+        <h1 id="profDisplayName" style="font-size:1.3rem; margin-top:10px;">Guest Builder</h1>
+        <div id="profHandle" style="font-size:0.82rem; color:var(--text-secondary);">@guest_builder</div>
+        <p id="profBio" style="font-size:0.88rem; line-height:1.55; margin-top:8px;">Kreator script & AssetID Roblox.</p>
+        <div id="profLinkWrap" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- 3 Tab ala TikTok: Postingan, Favorit, Like -->
+      <div class="tiktok-tabs">
+        <button type="button" class="tiktok-tab-btn active" data-tab="posts">
+          <i data-lucide="grid" size="15"></i> Postingan
+        </button>
+        <button type="button" class="tiktok-tab-btn" data-tab="favorites">
+          <i data-lucide="bookmark" size="15"></i> Favorit
+        </button>
+        <button type="button" class="tiktok-tab-btn" data-tab="liked">
+          <i data-lucide="heart" size="15"></i> Like
+        </button>
+      </div>
+
+      <div class="post-grid" id="profileTabGrid"></div>
     </div>
   </main>
 
