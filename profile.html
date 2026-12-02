@@ -57,17 +57,18 @@
     </div>
   </div>
 
-  <!-- Edit Profile Sheet -->
   <div class="edit-sheet-backdrop" id="editProfileBackdrop">
     <div class="edit-bottom-sheet" id="editBottomSheet">
-      <div class="sheet-top-gradient-zone" id="editDragZone">
-        <div class="sheet-drag-bar"></div>
-      </div>
-      <div class="sheet-header">
-        <strong style="font-size:0.94rem;">Edit Profile</strong>
-        <button type="button" class="circle-btn" id="closeEditSheetBtn" style="width:32px; height:32px;">
-          <i data-lucide="x" size="15"></i>
-        </button>
+      <div class="comment-top-chrome" id="editDragZone">
+        <div class="sheet-drag-zone">
+          <div class="sheet-drag-bar"></div>
+        </div>
+        <div class="sheet-header">
+          <strong style="font-size:0.94rem;">Edit Profile</strong>
+          <button type="button" class="circle-btn" id="closeEditSheetBtn" style="width:32px; height:32px;">
+            <i data-lucide="x" size="15"></i>
+          </button>
+        </div>
       </div>
 
       <form id="editProfileForm" style="padding-top:12px;">
@@ -112,8 +113,8 @@
 
     <div id="profileMainContent" style="display:none;">
       <div class="glass-panel" style="margin-bottom:16px;">
-        <div class="profile-banner-wrap">
-          <img id="profBannerImg" src="" alt="Banner" class="profile-banner-box" />
+        <div class="profile-banner-bleed">
+          <img id="profBannerImg" src="" alt="Banner" />
           <div class="profile-banner-fade"></div>
         </div>
 
@@ -142,7 +143,7 @@
         </button>
       </div>
 
-      <div class="post-grid" id="profileTabGrid"></div>
+      <div class="post-grid" id="profileTabGrid" style="max-width:780px; margin:0 auto;"></div>
     </div>
   </main>
 
