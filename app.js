@@ -1,10 +1,10 @@
 const DEFAULT_AVATAR = "https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter";
-const DEFAULT_BANNER = "https://placehold.co/1280x420/1b2438/60a5fa?text=slshare.xyz+Banner";
+const DEFAULT_BANNER = "https://placehold.co/1280x420/1b2438/60a5fa?text=slshare.xyz";
 
 const DEFAULT_PROFILE = {
   displayName: "Guest Builder",
   username: "guest_builder",
-  bio: "Berbagi script Luau & AssetID Roblox.",
+  bio: "Luau scripts & Asset IDs.",
   linkBio: "https://slshare.xyz",
   avatar: DEFAULT_AVATAR,
   banner: DEFAULT_BANNER
@@ -13,30 +13,28 @@ const DEFAULT_PROFILE = {
 const SEED_POSTS = [
   {
     id: "post-demo-1",
-    title: "LiquidGlass Shiftlock & Wallhop Controller",
-    description: "Modul kontrol kamera & pergerakan untuk Roblox.\nMendukung sentuhan layar maupun keyboard serta mudah disesuaikan.",
+    title: "Glass Shiftlock & Wallhop",
+    description: "Camera & movement module for Roblox.\nSmooth controls for touch and keyboard.",
     category: "Script",
-    tags: ["#guikeren", "#obby", "#studiolite", "#luau"],
+    tags: ["#ui", "#obby", "#studiolite"],
     thumbnails: [
-      "https://placehold.co/1280x720/172554/60a5fa?text=Thumbnail+1:+Shiftlock",
-      "https://placehold.co/1280x720/064e3b/34d399?text=Thumbnail+2:+Wallhop",
-      "https://placehold.co/1280x720/4c1d95/c084fc?text=Thumbnail+3:+Config"
+      "https://placehold.co/1280x720/172554/60a5fa?text=Slide+1",
+      "https://placehold.co/1280x720/064e3b/34d399?text=Slide+2",
+      "https://placehold.co/1280x720/4c1d95/c084fc?text=Slide+3"
     ],
-    ambientGlow: "rgba(96, 165, 250, 0.65)",
+    ambientGlow: "rgba(96, 165, 250, 0.7)",
     tutorialUrl: "https://www.youtube.com",
     websiteUrl: "",
     scripts: [
       {
         locationLabel: "ReplicatedStorage",
-        code: `-- Letakkan ModuleScript ini di ReplicatedStorage\nlocal Settings = {\n  Smoothness = 0.2,\n  MaxWallhop = 3,\n  Tag = "slshare"\n}\nreturn Settings`
+        code: `-- ModuleScript\nlocal Config = {\n  Smoothness = 0.2,\n  MaxWallhop = 3\n}\nreturn Config`
       }
     ],
-    assets: [
-      { label: "UI Click", id: "9119713951" }
-    ],
+    assets: [{ label: "Click SFX", id: "9119713951" }],
     author: "Guest Builder",
     authorHandle: "guest_builder",
-    createdAt: "2 Des 2026",
+    createdAt: "Dec 2, 2026",
     views: 215,
     likes: 34,
     favorites: 18,
@@ -44,54 +42,67 @@ const SEED_POSTS = [
       {
         id: "cm-1",
         author: "Guest Builder",
-        time: "12m lalu",
-        text: "Bisa langsung dipakai di project obby.",
+        time: "12m",
+        text: "Works cleanly.",
         likes: 2,
-        replies: [
-          { author: "RBLX_User", time: "4m lalu", text: "Siap, sudah dicoba!" }
-        ]
+        replies: [{ author: "RBLX_Dev", time: "4m", text: "Thanks!" }]
       }
     ]
   }
 ];
 
 function getPostsData() {
-  const raw = localStorage.getItem("slshare_posts_v4");
+  const raw = localStorage.getItem("slshare_posts_v5");
   if (!raw) {
-    localStorage.setItem("slshare_posts_v4", JSON.stringify(SEED_POSTS));
+    localStorage.setItem("slshare_posts_v5", JSON.stringify(SEED_POSTS));
     return SEED_POSTS;
   }
   return JSON.parse(raw);
 }
 
 function savePostsData(list) {
-  localStorage.setItem("slshare_posts_v4", JSON.stringify(list));
+  localStorage.setItem("slshare_posts_v5", JSON.stringify(list));
 }
 
 function getProfileData() {
-  const raw = localStorage.getItem("slshare_profile_v4");
+  const raw = localStorage.getItem("slshare_profile_v5");
   return raw ? { ...DEFAULT_PROFILE, ...JSON.parse(raw) } : { ...DEFAULT_PROFILE };
 }
 
 function saveProfileData(prof) {
-  localStorage.setItem("slshare_profile_v4", JSON.stringify(prof));
+  localStorage.setItem("slshare_profile_v5", JSON.stringify(prof));
 }
 
 function getInteractions() {
   return JSON.parse(
-    localStorage.getItem("slshare_interactions_v4") ||
+    localStorage.getItem("slshare_interactions_v5") ||
       '{"likedPosts":[],"favoritedPosts":[],"likedComments":[]}'
   );
 }
 
 function saveInteractions(inter) {
-  localStorage.setItem("slshare_interactions_v4", JSON.stringify(inter));
+  localStorage.setItem("slshare_interactions_v5", JSON.stringify(inter));
 }
 
 function esc(v = "") {
   return String(v).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
+}
+
+/* Simulasi fetch data + adaptasi jaringan lambat/ping tinggi + minimum skeleton */
+async function fetchWithSkeletonDelay(taskFn, minSkeletonMs = 450) {
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const isSlowNet = !navigator.onLine || (conn && (conn.rtt > 350 || /2g|slow-2g/.test(conn.effectiveType || "")));
+  const targetMin = isSlowNet ? Math.max(minSkeletonMs, 1400) : minSkeletonMs;
+
+  const start = performance.now();
+  const result = await Promise.resolve().then(taskFn);
+  const elapsed = performance.now() - start;
+  if (elapsed < targetMin) {
+    await new Promise((r) => setTimeout(r, targetMin - elapsed));
+  }
+  return result;
 }
 
 function highlightCode(code = "") {
@@ -121,25 +132,25 @@ function highlightCode(code = "") {
   return res;
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 function cropTo16x9(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
-      const tw = 1280;
-      const th = 720;
-      const tr = tw / th;
-      const sr = img.width / img.height;
-
+      const tw = 1280, th = 720;
+      const tr = tw / th, sr = img.width / img.height;
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
-      if (sr > tr) {
-        sw = img.height * tr;
-        sx = (img.width - sw) / 2;
-      } else if (sr < tr) {
-        sh = img.width / tr;
-        sy = (img.height - sh) / 2;
-      }
-
+      if (sr > tr) { sw = img.height * tr; sx = (img.width - sw) / 2; }
+      else if (sr < tr) { sh = img.width / tr; sy = (img.height - sh) / 2; }
       const canvas = document.createElement("canvas");
       canvas.width = tw;
       canvas.height = th;
@@ -159,8 +170,7 @@ function getAmbientGlowFromImage(dataUrl) {
     img.onload = () => {
       try {
         const c = document.createElement("canvas");
-        c.width = 16;
-        c.height = 9;
+        c.width = 16; c.height = 9;
         const ctx = c.getContext("2d");
         ctx.drawImage(img, 0, 0, 16, 9);
         const d = ctx.getImageData(0, 0, 16, 9).data;
@@ -170,16 +180,16 @@ function getAmbientGlowFromImage(dataUrl) {
         }
         resolve(`rgba(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)}, 0.72)`);
       } catch {
-        resolve("rgba(59, 130, 246, 0.62)");
+        resolve("rgba(59, 130, 246, 0.65)");
       }
     };
-    img.onerror = () => resolve("rgba(59, 130, 246, 0.62)");
+    img.onerror = () => resolve("rgba(59, 130, 246, 0.65)");
     img.src = dataUrl;
   });
 }
 
-/* GSAP interaktif bolak-balik saat scroll ke atas & ke bawah + Lenis */
-function initInteractiveGsapAndLenis() {
+/* GSAP hanya saat scroll ke bawah (tidak ada animasi saat scroll ke atas) */
+function initLenisOnly() {
   if (window.Lenis) {
     const lenis = new window.Lenis({ smoothWheel: true, duration: 1.05 });
     const tick = (time) => {
@@ -191,35 +201,36 @@ function initInteractiveGsapAndLenis() {
       lenis.on("scroll", window.ScrollTrigger.update);
     }
   }
-
   if (window.gsap && window.ScrollTrigger) {
     window.gsap.registerPlugin(window.ScrollTrigger);
-    window.gsap.from(".navbar", { y: -14, opacity: 0, duration: 0.5, ease: "power3.out" });
   }
 }
 
-function applyScrollReveals(selector) {
+function applyDownwardScrollGsap(selector) {
   if (!window.gsap || !window.ScrollTrigger) return;
   window.ScrollTrigger.getAll().forEach((st) => st.kill());
+  let lastY = window.scrollY;
+
   window.gsap.utils.toArray(selector).forEach((el) => {
-    window.gsap.fromTo(
-      el,
-      { y: 22, opacity: 0.25, scale: 0.985 },
-      {
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.5,
-        ease: "power2.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 92%",
-          end: "top 20%",
-          toggleActions: "play reverse play reverse"
+    window.gsap.set(el, { y: 18, opacity: 0.4 });
+    window.ScrollTrigger.create({
+      trigger: el,
+      start: "top 92%",
+      onEnter: () => {
+        if (window.scrollY >= lastY) {
+          window.gsap.to(el, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out", clearProps: "transform" });
+        } else {
+          window.gsap.set(el, { y: 0, opacity: 1 });
         }
+        lastY = window.scrollY;
+      },
+      onUpdate: (self) => {
+        if (self.direction === 1 && self.progress > 0.05) {
+          window.gsap.to(el, { y: 0, opacity: 1, duration: 0.35, ease: "power2.out", clearProps: "transform" });
+        }
+        lastY = window.scrollY;
       }
-    );
+    });
   });
 }
 
@@ -231,11 +242,11 @@ function syncProfileHeaderBadges() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const savedTheme = localStorage.getItem("slshare_theme_v4") || "dark";
+  const savedTheme = localStorage.getItem("slshare_theme_v5") || "dark";
   document.documentElement.setAttribute("data-theme", savedTheme);
 
   const themeStateEl = document.getElementById("menuThemeState");
-  if (themeStateEl) themeStateEl.textContent = savedTheme === "dark" ? "Gelap" : "Terang";
+  if (themeStateEl) themeStateEl.textContent = savedTheme === "dark" ? "Dark" : "Light";
 
   syncProfileHeaderBadges();
 
@@ -267,7 +278,6 @@ document.addEventListener("DOMContentLoaded", () => {
   openNotifBtn?.addEventListener("click", () => {
     burgerDropdown?.classList.remove("open");
     notifModal?.classList.add("open");
-    if (window.gsap) window.gsap.fromTo(".notif-panel", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 });
   });
 
   closeNotifBtn?.addEventListener("click", () => notifModal?.classList.remove("open"));
@@ -289,11 +299,11 @@ document.addEventListener("DOMContentLoaded", () => {
   menuThemeBtn?.addEventListener("click", () => {
     const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("slshare_theme_v4", next);
-    if (themeStateEl) themeStateEl.textContent = next === "dark" ? "Gelap" : "Terang";
+    localStorage.setItem("slshare_theme_v5", next);
+    if (themeStateEl) themeStateEl.textContent = next === "dark" ? "Dark" : "Light";
   });
 
-  initInteractiveGsapAndLenis();
+  initLenisOnly();
 
   if (document.getElementById("postGrid")) initHomePage();
   if (document.getElementById("uploadForm")) initUploadPage();
@@ -303,6 +313,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.lucide) window.lucide.createIcons();
 });
 
+function renderCardSkeletons(count = 4) {
+  return Array.from({ length: count })
+    .map(() => `
+      <div class="post-card skel-card">
+        <div class="skeleton-box skel-thumb"></div>
+        <div class="skel-body">
+          <div class="skeleton-box" style="height:16px; width:45%;"></div>
+          <div class="skeleton-box" style="height:20px; width:85%;"></div>
+          <div class="skeleton-box" style="height:14px; width:65%;"></div>
+        </div>
+      </div>
+    `)
+    .join("");
+}
+
 /* ================= HOME ================= */
 function initHomePage() {
   const grid = document.getElementById("postGrid");
@@ -310,20 +335,14 @@ function initHomePage() {
   const chips = document.querySelectorAll(".filter-chip");
   let activeCat = "ALL";
   let q = "";
+  let renderToken = 0;
 
-  grid.innerHTML = Array.from({ length: 4 })
-    .map(() => `
-      <div class="post-card" style="padding:12px; gap:10px;">
-        <div class="skeleton-box" style="aspect-ratio:16/9; width:100%;"></div>
-        <div class="skeleton-box" style="height:16px; width:65%;"></div>
-        <div class="skeleton-box" style="height:22px; width:90%;"></div>
-      </div>
-    `)
-    .join("");
+  async function renderFeed() {
+    const currentToken = ++renderToken;
+    grid.innerHTML = renderCardSkeletons(4);
 
-  setTimeout(() => {
-    function renderFeed() {
-      const posts = getPostsData().filter((p) => {
+    const posts = await fetchWithSkeletonDelay(() => {
+      return getPostsData().filter((p) => {
         const matchCat = activeCat === "ALL" || p.category === activeCat;
         const term = q.toLowerCase();
         const matchTerm =
@@ -333,58 +352,60 @@ function initHomePage() {
           (p.tags || []).some((t) => t.toLowerCase().includes(term));
         return matchCat && matchTerm;
       });
+    }, 450);
 
-      if (!posts.length) {
-        grid.innerHTML = `<p style="color:var(--text-secondary); grid-column:1/-1; text-align:center; padding:32px;">Tidak ada postingan.</p>`;
-        return;
-      }
+    if (currentToken !== renderToken) return;
 
-      grid.innerHTML = posts
-        .map((p) => {
-          const thumb = (p.thumbnails && p.thumbnails[0]) || "https://placehold.co/1280x720/1b2438/60a5fa?text=slshare.xyz";
-          const tagsHtml = (p.tags || []).slice(0, 2).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("");
-          return `
-            <a href="post.html?id=${esc(p.id)}" class="post-card">
-              <div class="home-thumb-container">
-                <img src="${thumb}" alt="${esc(p.title)}" class="home-thumb-img" loading="lazy" />
-                <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.62)")};"></div>
-              </div>
-              <div class="card-body">
-                <div class="meta-inline">
-                  <span class="cat-badge">${esc(p.category)}</span>
-                  ${tagsHtml}
-                </div>
-                <h3 class="card-title">${esc(p.title)}</h3>
-                <div class="card-footer">
-                  <span>@${esc(p.authorHandle || p.author)}</span>
-                  <span>${esc(p.createdAt)}</span>
-                </div>
-              </div>
-            </a>
-          `;
-        })
-        .join("");
-
-      applyScrollReveals(".post-card");
-      if (window.lucide) window.lucide.createIcons();
+    if (!posts.length) {
+      grid.innerHTML = `<p style="color:var(--text-secondary); grid-column:1/-1; text-align:center; padding:32px;">No posts found.</p>`;
+      return;
     }
 
-    chips.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        chips.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCat = btn.dataset.cat;
-        renderFeed();
-      });
-    });
+    grid.innerHTML = posts
+      .map((p) => {
+        const thumb = (p.thumbnails && p.thumbnails[0]) || "https://placehold.co/1280x720/1b2438/60a5fa?text=slshare.xyz";
+        const tagsHtml = (p.tags || []).slice(0, 2).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("");
+        return `
+          <a href="post.html?id=${esc(p.id)}" class="post-card">
+            <div class="home-thumb-container">
+              <img src="${thumb}" alt="${esc(p.title)}" class="home-thumb-img" loading="lazy" />
+              <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.68)")};"></div>
+            </div>
+            <div class="card-body">
+              <div class="meta-inline">
+                <span class="cat-badge">${esc(p.category)}</span>
+                ${tagsHtml}
+              </div>
+              <h3 class="card-title">${esc(p.title)}</h3>
+              <div class="card-footer">
+                <span>@${esc(p.authorHandle || p.author)}</span>
+                <span>${esc(p.createdAt)}</span>
+              </div>
+            </div>
+          </a>
+        `;
+      })
+      .join("");
 
-    searchInput?.addEventListener("input", (e) => {
-      q = e.target.value;
+    applyDownwardScrollGsap(".post-card");
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  chips.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      chips.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
       renderFeed();
     });
+  });
 
+  searchInput?.addEventListener("input", (e) => {
+    q = e.target.value;
     renderFeed();
-  }, 260);
+  });
+
+  renderFeed();
 }
 
 /* ================= UPLOAD ================= */
@@ -392,11 +413,11 @@ function initUploadPage() {
   const skel = document.getElementById("uploadSkeleton");
   const panel = document.getElementById("uploadFormPanel");
 
-  setTimeout(() => {
+  fetchWithSkeletonDelay(() => true, 400).then(() => {
     if (skel) skel.style.display = "none";
     if (panel) panel.style.display = "block";
-    applyScrollReveals(".glass-subcard");
-  }, 240);
+    applyDownwardScrollGsap(".glass-subcard");
+  });
 
   const dropArea = document.getElementById("thumbDropArea");
   const thumbInput = document.getElementById("thumbInput");
@@ -456,10 +477,10 @@ function initUploadPage() {
     div.className = "glass-subcard sc-item-row";
     div.innerHTML = `
       <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <input type="text" class="glass-input sc-loc" placeholder="Label (cth: ReplicatedStorage)" value="${esc(loc)}" />
+        <input type="text" class="glass-input sc-loc" placeholder="Service" value="${esc(loc)}" />
         <button type="button" class="btn-secondary-glass del-item-btn"><i data-lucide="trash-2" size="14"></i></button>
       </div>
-      <textarea class="glass-input mono-text sc-code" placeholder="-- Kode script...">${esc(code)}</textarea>
+      <textarea class="glass-input mono-text sc-code" placeholder="-- Luau code">${esc(code)}</textarea>
     `;
     div.querySelector(".del-item-btn").addEventListener("click", () => div.remove());
     scriptListWrap.appendChild(div);
@@ -471,8 +492,8 @@ function initUploadPage() {
     div.className = "glass-subcard as-item-row";
     div.innerHTML = `
       <div style="display:flex; gap:8px;">
-        <input type="text" class="glass-input as-label" placeholder="Nama asset" value="${esc(label)}" />
-        <input type="text" class="glass-input mono-text as-id" placeholder="AssetID" value="${esc(idVal)}" />
+        <input type="text" class="glass-input as-label" placeholder="Name" value="${esc(label)}" />
+        <input type="text" class="glass-input mono-text as-id" placeholder="ID" value="${esc(idVal)}" />
         <button type="button" class="btn-secondary-glass del-item-btn"><i data-lucide="trash-2" size="14"></i></button>
       </div>
     `;
@@ -500,7 +521,7 @@ function initUploadPage() {
 
     const assets = Array.from(document.querySelectorAll(".as-item-row"))
       .map((row) => ({
-        label: row.querySelector(".as-label").value.trim() || "AssetID",
+        label: row.querySelector(".as-label").value.trim() || "Asset ID",
         id: row.querySelector(".as-id").value.trim()
       }))
       .filter((a) => a.id);
@@ -522,7 +543,7 @@ function initUploadPage() {
       assets,
       author: prof.displayName,
       authorHandle: prof.username,
-      createdAt: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+      createdAt: new Date().toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }),
       views: 1,
       likes: 0,
       favorites: 0,
@@ -536,7 +557,7 @@ function initUploadPage() {
   });
 }
 
-/* ================= POST DETAIL (10s CAROUSEL, COUNTDOWN, COMMENT SHEET) ================= */
+/* ================= POST DETAIL ================= */
 function initPostPage() {
   const view = document.getElementById("postDetailView");
   const lightboxModal = document.getElementById("lightboxModal");
@@ -557,18 +578,20 @@ function initPostPage() {
   const cancelReplyBtn = document.getElementById("cancelReplyBtn");
 
   view.innerHTML = `
-    <div class="skeleton-box" style="aspect-ratio:16/9; width:100%; margin-bottom:14px;"></div>
-    <div class="skeleton-box" style="height:24px; width:70%; margin-bottom:10px;"></div>
-    <div class="skeleton-box" style="height:90px; width:100%;"></div>
+    <div class="skeleton-box" style="aspect-ratio:16/9; width:100%; border-radius:16px; margin-bottom:14px;"></div>
+    <div class="skeleton-box" style="height:24px; width:68%; margin-bottom:10px;"></div>
+    <div class="skeleton-box" style="height:16px; width:45%; margin-bottom:14px;"></div>
+    <div class="skeleton-box" style="height:96px; width:100%; border-radius:16px;"></div>
   `;
 
-  setTimeout(() => {
+  fetchWithSkeletonDelay(() => {
     const id = new URLSearchParams(window.location.search).get("id");
     const posts = getPostsData();
     const postIdx = posts.findIndex((p) => p.id === id);
-
+    return { posts, postIdx };
+  }, 450).then(({ posts, postIdx }) => {
     if (postIdx === -1) {
-      view.innerHTML = `<p>Postingan tidak ditemukan. <a href="index.html" style="color:var(--accent);">Kembali</a></p>`;
+      view.innerHTML = `<p>Post not found. <a href="index.html" style="color:var(--accent);">Back</a></p>`;
       return;
     }
 
@@ -580,7 +603,7 @@ function initPostPage() {
     let currentSlide = 0;
     let timerRaf = null;
     let slideStartTime = performance.now();
-    const SLIDE_DURATION = 10000;
+    const SLIDE_DURATION = 5000;
     let descExpanded = false;
     let replyToCommentIdx = null;
 
@@ -632,7 +655,7 @@ function initPostPage() {
           imgEl.src = thumbs[currentSlide];
           imgEl.style.opacity = "1";
           imgEl.style.transform = "scale(1)";
-        }, 120);
+        }, 110);
       }
       view.querySelectorAll(".pill-dot-btn").forEach((btn, i) => {
         btn.classList.toggle("active", i === currentSlide);
@@ -645,10 +668,10 @@ function initPostPage() {
     function renderCommentsSheet() {
       const inter = getInteractions();
       const comments = post.comments || [];
-      commentSheetTitle.textContent = `${comments.length} Komentar`;
+      commentSheetTitle.textContent = `${comments.length} Comments`;
 
       if (!comments.length) {
-        commentSheetList.innerHTML = `<p style="font-size:0.82rem; color:var(--text-secondary); text-align:center; padding:18px 0;">Belum ada komentar.</p>`;
+        commentSheetList.innerHTML = `<p style="font-size:0.82rem; color:var(--text-secondary); text-align:center; padding:18px 0;">No comments yet.</p>`;
         return;
       }
 
@@ -668,7 +691,7 @@ function initPostPage() {
                   <i data-lucide="thumbs-up" size="12"></i> <span>${c.likes || 0}</span>
                 </button>
                 <button type="button" class="btn-secondary-glass cm-reply-btn" data-cidx="${cIdx}" style="padding:4px 9px; font-size:0.73rem;">
-                  <i data-lucide="reply" size="12"></i> Balas
+                  <i data-lucide="reply" size="12"></i> Reply
                 </button>
               </div>
               ${(c.replies || []).length ? `
@@ -693,7 +716,7 @@ function initPostPage() {
           const cid = c.id || `${post.id}-c-${cIdx}`;
           c.id = cid;
           const st = getInteractions();
-          if (st.likedComments.includes(cid)) return; // hanya bisa sekali
+          if (st.likedComments.includes(cid)) return;
           st.likedComments.push(cid);
           c.likes = (c.likes || 0) + 1;
           saveInteractions(st);
@@ -708,7 +731,7 @@ function initPostPage() {
           replyToCommentIdx = Number(btn.dataset.cidx);
           const target = post.comments[replyToCommentIdx];
           replyingIndicator.style.display = "flex";
-          replyingTargetText.textContent = `Membalas @${target.author}`;
+          replyingTargetText.textContent = `Replying @${target.author}`;
           sheetCommentInput.focus();
         });
       });
@@ -716,46 +739,71 @@ function initPostPage() {
       if (window.lucide) window.lucide.createIcons();
     }
 
+    function openCommentsSheet() {
+      commentBackdrop?.classList.add("open");
+      commentSheet?.classList.remove("expanded");
+      document.body.style.overflow = "hidden";
+      renderCommentsSheet();
+    }
+
+    function closeCommentsSheet() {
+      commentBackdrop?.classList.remove("open");
+      commentSheet?.classList.remove("expanded");
+      document.body.style.overflow = "";
+    }
+
     cancelReplyBtn?.addEventListener("click", () => {
       replyToCommentIdx = null;
       replyingIndicator.style.display = "none";
     });
 
-    openCommentSheetBtn?.addEventListener("click", () => {
-      commentBackdrop?.classList.add("open");
-      commentSheet?.classList.remove("expanded");
-      renderCommentsSheet();
-    });
-
-    closeCommentSheetBtn?.addEventListener("click", () => {
-      commentBackdrop?.classList.remove("open");
-      commentSheet?.classList.remove("expanded");
-    });
+    openCommentSheetBtn?.addEventListener("click", openCommentsSheet);
+    closeCommentSheetBtn?.addEventListener("click", closeCommentsSheet);
 
     commentBackdrop?.addEventListener("click", (e) => {
-      if (e.target === commentBackdrop) {
-        commentBackdrop.classList.remove("open");
-        commentSheet?.classList.remove("expanded");
-      }
+      if (e.target === commentBackdrop) closeCommentsSheet();
     });
 
-    // Geser garis atas komentar untuk menutup atau memperluas penuh layar
     let dragStartY = 0;
-    commentDragZone?.addEventListener("pointerdown", (e) => {
+    const handleDragStart = (e) => {
+      if (window.innerWidth >= 960) return;
       dragStartY = e.clientY;
-    });
-    commentDragZone?.addEventListener("pointerup", (e) => {
+    };
+    const handleDragEnd = (e) => {
+      if (window.innerWidth >= 960) return;
       const dy = e.clientY - dragStartY;
-      if (dy > 45) {
+      const isExpanded = commentSheet?.classList.contains("expanded");
+      const atTop = (commentSheetList?.scrollTop || 0) <= 2;
+
+      if (dy < -42 && !isExpanded) {
+        commentSheet?.classList.add("expanded");
+      } else if (dy > 42) {
+        if (isExpanded && atTop) {
+          commentSheet.classList.remove("expanded");
+        } else if (!isExpanded) {
+          closeCommentsSheet();
+        }
+      }
+    };
+
+    commentDragZone?.addEventListener("pointerdown", handleDragStart);
+    commentDragZone?.addEventListener("pointerup", handleDragEnd);
+
+    let listTouchStartY = 0;
+    commentSheetList?.addEventListener("touchstart", (e) => {
+      listTouchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    commentSheetList?.addEventListener("touchend", (e) => {
+      if (window.innerWidth >= 960) return;
+      const dy = e.changedTouches[0].clientY - listTouchStartY;
+      if (dy > 55 && commentSheetList.scrollTop <= 0) {
         if (commentSheet?.classList.contains("expanded")) {
           commentSheet.classList.remove("expanded");
         } else {
-          commentBackdrop?.classList.remove("open");
+          closeCommentsSheet();
         }
-      } else if (dy < -45) {
-        commentSheet?.classList.add("expanded");
       }
-    });
+    }, { passive: true });
 
     sheetCommentForm?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -768,7 +816,7 @@ function initPostPage() {
         post.comments[replyToCommentIdx].replies = post.comments[replyToCommentIdx].replies || [];
         post.comments[replyToCommentIdx].replies.push({
           author: prof.displayName,
-          time: "Baru saja",
+          time: "Now",
           text
         });
         replyToCommentIdx = null;
@@ -777,7 +825,7 @@ function initPostPage() {
         post.comments.unshift({
           id: "cm-" + Date.now(),
           author: prof.displayName,
-          time: "Baru saja",
+          time: "Now",
           text,
           likes: 0,
           replies: []
@@ -788,23 +836,27 @@ function initPostPage() {
       savePostsData(posts);
       sheetCommentInput.value = "";
       renderCommentsSheet();
-      const countLabel = document.getElementById("postCommentCountText");
-      if (countLabel) countLabel.textContent = `${post.comments.length} Komentar`;
     });
+
+    function isDescOverflowing() {
+      const lines = (post.description || "").split("\n").length;
+      return lines > 6 || (post.description || "").length > 260;
+    }
 
     function renderPostPage() {
       const st = getInteractions();
       const isPostLiked = st.likedPosts.includes(post.id);
       const isPostFav = st.favoritedPosts.includes(post.id);
+      const showSeeMore = isDescOverflowing();
 
       view.innerHTML = `
         <div class="post-carousel-stage" id="postCarouselStage">
           <img id="carouselImgEl" src="${thumbs[currentSlide]}" alt="${esc(post.title)}" class="post-carousel-slide" />
           ${thumbs.length > 1 ? `
-            <button type="button" class="desktop-nav-arrow prev" id="prevSlideBtn" title="Sebelumnya">
+            <button type="button" class="desktop-nav-arrow prev" id="prevSlideBtn" title="Prev">
               <i data-lucide="chevron-left" size="18"></i>
             </button>
-            <button type="button" class="desktop-nav-arrow next" id="nextSlideBtn" title="Berikutnya">
+            <button type="button" class="desktop-nav-arrow next" id="nextSlideBtn" title="Next">
               <i data-lucide="chevron-right" size="18"></i>
             </button>
             <div class="carousel-pill-bar">
@@ -821,9 +873,8 @@ function initPostPage() {
           <span class="cat-badge">${esc(post.category)}</span>
         </div>
 
-        <h1 class="post-hero-title" style="font-size:1.38rem; line-height:1.3; margin-top:8px;">${esc(post.title)}</h1>
+        <h1 class="post-hero-title" style="font-size:1.35rem; line-height:1.3; margin-top:8px;">${esc(post.title)}</h1>
 
-        <!-- Uploader, tanggal & view dalam satu barisan -->
         <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.82rem; color:var(--text-secondary); margin-top:6px;">
           <span>@${esc(post.authorHandle || post.author)}</span>
           <span>•</span>
@@ -834,12 +885,10 @@ function initPostPage() {
           </span>
         </div>
 
-        <!-- Tagar terpisah di bawah username -->
         <div class="meta-inline" style="margin-top:8px;">
           ${(post.tags || []).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join("")}
         </div>
 
-        <!-- Like di kiri, Favorit di kanan (sebelah kiri Bagikan) -->
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 16px;">
           <button type="button" class="btn-secondary-glass ${isPostLiked ? "active" : ""}" id="likePostBtn">
             <i data-lucide="heart" size="15"></i> <span>${post.likes}</span>
@@ -849,28 +898,27 @@ function initPostPage() {
             <button type="button" class="btn-secondary-glass ${isPostFav ? "active" : ""}" id="favPostBtn">
               <i data-lucide="bookmark" size="15"></i> <span>${post.favorites}</span>
             </button>
-            <button type="button" class="btn-secondary-glass" id="shareIconOnlyBtn" title="Bagikan" aria-label="Bagikan">
+            <button type="button" class="btn-secondary-glass" id="shareIconOnlyBtn" title="Share" aria-label="Share">
               <i data-lucide="share-2" size="15"></i>
             </button>
           </div>
         </div>
 
-        <!-- Deskripsi (batas 25 baris + ...Selengkapnya) -->
-        <div class="glass-subcard">
-          <div class="field-label">Deskripsi</div>
-          <p id="postDescText" class="${descExpanded ? "" : "desc-clamped"}" style="font-size:0.88rem; line-height:1.6;">${esc(post.description)}</p>
-          <button type="button" id="toggleDescBtn" style="margin-top:6px; background:none; border:none; color:var(--accent); font-size:0.8rem; font-weight:700; cursor:pointer;">
-            ${descExpanded ? "Sembunyikan" : "...Selengkapnya"}
-          </button>
+        <div class="glass-subcard desc-expand-card ${descExpanded ? "desc-full-wrap" : "desc-clamped-wrap"}" id="descExpandCard">
+          <div class="field-label">Description</div>
+          <p style="font-size:0.88rem; line-height:1.6;">
+            <span>${esc(post.description)}</span>
+            ${showSeeMore ? `
+              <button type="button" class="see-more-inline-btn" id="toggleDescBtn">${descExpanded ? "Less" : "See more"}</button>
+            ` : ""}
+          </p>
         </div>
 
-        <!-- Tutorial & Website -->
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
           ${post.tutorialUrl ? `<a href="${esc(post.tutorialUrl)}" target="_blank" rel="noopener" class="btn-primary-glass"><i data-lucide="play-circle" size="17"></i> Tutorial</a>` : ""}
-          ${post.websiteUrl ? `<a href="${esc(post.websiteUrl)}" target="_blank" rel="noopener" class="btn-secondary-glass" style="justify-content:center; padding:11px;"><i data-lucide="external-link" size="16"></i> Kunjungi Website</a>` : ""}
+          ${post.websiteUrl ? `<a href="${esc(post.websiteUrl)}" target="_blank" rel="noopener" class="btn-secondary-glass" style="justify-content:center; padding:11px;"><i data-lucide="external-link" size="16"></i> Website</a>` : ""}
         </div>
 
-        <!-- Script (scroll ke bawah & samping + tombol copy hanya ikon + animasi copied 3 detik) -->
         ${(post.scripts || []).length ? `
           <div class="glass-subcard">
             <div class="field-label">Script</div>
@@ -878,7 +926,7 @@ function initPostPage() {
               <div class="script-glass-box">
                 <div class="script-glass-head">
                   <span>${esc(sc.locationLabel || "Script")}</span>
-                  <button type="button" class="copy-icon-btn copy-sc-btn" data-sidx="${sIdx}" title="Salin">
+                  <button type="button" class="copy-icon-btn copy-sc-btn" data-sidx="${sIdx}" title="Copy">
                     <i data-lucide="copy" size="14"></i>
                   </button>
                 </div>
@@ -888,28 +936,22 @@ function initPostPage() {
           </div>
         ` : ""}
 
-        <!-- AssetID -->
         ${(post.assets || []).length ? `
-          <div class="glass-subcard">
-            <div class="field-label">AssetID</div>
+          <div class="glass-subcard" style="margin-bottom:0;">
+            <div class="field-label">Asset IDs</div>
             ${post.assets.map((a) => `
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:var(--glass-bg); border:1px solid var(--glass-border-subtle); border-radius:12px; margin-bottom:8px;">
                 <div>
                   <div style="font-size:0.75rem; color:var(--text-secondary);">${esc(a.label)}</div>
                   <div class="mono-text" style="font-weight:700;">${esc(a.id)}</div>
                 </div>
-                <button type="button" class="copy-icon-btn copy-as-btn" data-id="${esc(a.id)}" title="Salin">
+                <button type="button" class="copy-icon-btn copy-as-btn" data-id="${esc(a.id)}" title="Copy">
                   <i data-lucide="copy" size="14"></i>
                 </button>
               </div>
             `).join("")}
           </div>
         ` : ""}
-
-        <div class="glass-subcard" style="margin-bottom:0; display:flex; align-items:center; justify-content:space-between;">
-          <span id="postCommentCountText" style="font-size:0.86rem; font-weight:700;">${(post.comments || []).length} Komentar</span>
-          <button type="button" class="btn-secondary-glass" id="openCommentInlineBtn">Buka Komentar</button>
-        </div>
       `;
 
       const stage = document.getElementById("postCarouselStage");
@@ -941,7 +983,13 @@ function initPostPage() {
 
       document.getElementById("toggleDescBtn")?.addEventListener("click", () => {
         descExpanded = !descExpanded;
-        renderPostPage();
+        const card = document.getElementById("descExpandCard");
+        const btn = document.getElementById("toggleDescBtn");
+        if (card) {
+          card.classList.toggle("desc-full-wrap", descExpanded);
+          card.classList.toggle("desc-clamped-wrap", !descExpanded);
+        }
+        if (btn) btn.textContent = descExpanded ? "Less" : "See more";
       });
 
       document.getElementById("likePostBtn")?.addEventListener("click", () => {
@@ -968,7 +1016,7 @@ function initPostPage() {
 
       document.getElementById("shareIconOnlyBtn")?.addEventListener("click", () => {
         navigator.clipboard?.writeText(window.location.href);
-        alert("Link disalin!");
+        alert("Link copied.");
       });
 
       function triggerCopyAnimation(btn, textToCopy) {
@@ -997,35 +1045,44 @@ function initPostPage() {
         btn.addEventListener("click", () => triggerCopyAnimation(btn, btn.dataset.id));
       });
 
-      document.getElementById("openCommentInlineBtn")?.addEventListener("click", () => openCommentSheetBtn?.click());
-
-      applyScrollReveals(".glass-subcard");
+      applyDownwardScrollGsap(".glass-subcard");
       startCountdownLoop();
       if (window.lucide) window.lucide.createIcons();
     }
 
     renderPostPage();
-  }, 240);
+  });
 }
 
-/* ================= PROFILE (BANNER, PP, BIO, LINKBIO, EDIT SHEET, 3 TABS) ================= */
+/* ================= PROFILE ================= */
 function initProfilePage() {
   const skel = document.getElementById("profileSkeleton");
   const mainContent = document.getElementById("profileMainContent");
   const editBackdrop = document.getElementById("editProfileBackdrop");
+  const editDragZone = document.getElementById("editDragZone");
   const openEditBtn = document.getElementById("openEditProfileBtn");
   const closeEditBtn = document.getElementById("closeEditSheetBtn");
   const editForm = document.getElementById("editProfileForm");
   const tabBtns = document.querySelectorAll(".tiktok-tab-btn");
   const tabGrid = document.getElementById("profileTabGrid");
 
-  let activeTab = "posts";
+  const pickBannerArea = document.getElementById("pickBannerArea");
+  const editBannerFile = document.getElementById("editBannerFile");
+  const editBannerPreview = document.getElementById("editBannerPreview");
 
-  setTimeout(() => {
+  const pickAvatarArea = document.getElementById("pickAvatarArea");
+  const editAvatarFile = document.getElementById("editAvatarFile");
+  const editAvatarPreview = document.getElementById("editAvatarPreview");
+
+  let activeTab = "posts";
+  let draftBanner = "";
+  let draftAvatar = "";
+
+  fetchWithSkeletonDelay(() => true, 400).then(() => {
     if (skel) skel.style.display = "none";
     if (mainContent) mainContent.style.display = "block";
-    applyScrollReveals(".post-card");
-  }, 240);
+    applyDownwardScrollGsap(".post-card");
+  });
 
   function renderProfileInfo() {
     const prof = getProfileData();
@@ -1057,7 +1114,7 @@ function initProfilePage() {
     }
 
     if (!items.length) {
-      tabGrid.innerHTML = `<p style="color:var(--text-secondary); grid-column:1/-1; text-align:center; padding:24px;">Belum ada item di tab ini.</p>`;
+      tabGrid.innerHTML = `<p style="color:var(--text-secondary); grid-column:1/-1; text-align:center; padding:24px;">No items.</p>`;
       return;
     }
 
@@ -1068,7 +1125,7 @@ function initProfilePage() {
           <a href="post.html?id=${esc(p.id)}" class="post-card">
             <div class="home-thumb-container">
               <img src="${thumb}" alt="${esc(p.title)}" class="home-thumb-img" />
-              <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.62)")};"></div>
+              <div class="home-ambient-glow" style="--ambient-color:${esc(p.ambientGlow || "rgba(59,130,246,0.68)")};"></div>
             </div>
             <div class="card-body">
               <div class="meta-inline"><span class="cat-badge">${esc(p.category)}</span></div>
@@ -1079,38 +1136,69 @@ function initProfilePage() {
       })
       .join("");
 
-    applyScrollReveals(".post-card");
+    applyDownwardScrollGsap(".post-card");
     if (window.lucide) window.lucide.createIcons();
   }
 
-  openEditBtn?.addEventListener("click", () => {
+  function openEditSheet() {
     const prof = getProfileData();
-    document.getElementById("editBannerUrl").value = prof.banner || "";
-    document.getElementById("editAvatarUrl").value = prof.avatar || "";
+    draftBanner = prof.banner || DEFAULT_BANNER;
+    draftAvatar = prof.avatar || DEFAULT_AVATAR;
+    editBannerPreview.src = draftBanner;
+    editAvatarPreview.src = draftAvatar;
     document.getElementById("editNameInput").value = prof.displayName || "";
     document.getElementById("editHandleInput").value = prof.username || "";
     document.getElementById("editBioInput").value = prof.bio || "";
     document.getElementById("editLinkBioInput").value = prof.linkBio || "";
     editBackdrop?.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeEditSheet() {
+    editBackdrop?.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  openEditBtn?.addEventListener("click", openEditSheet);
+  closeEditBtn?.addEventListener("click", closeEditSheet);
+  editBackdrop?.addEventListener("click", (e) => {
+    if (e.target === editBackdrop) closeEditSheet();
   });
 
-  closeEditBtn?.addEventListener("click", () => editBackdrop?.classList.remove("open"));
-  editBackdrop?.addEventListener("click", (e) => {
-    if (e.target === editBackdrop) editBackdrop.classList.remove("open");
+  let editDragStartY = 0;
+  editDragZone?.addEventListener("pointerdown", (e) => { editDragStartY = e.clientY; });
+  editDragZone?.addEventListener("pointerup", (e) => {
+    if (e.clientY - editDragStartY > 45) closeEditSheet();
+  });
+
+  pickBannerArea?.addEventListener("click", () => editBannerFile?.click());
+  editBannerFile?.addEventListener("change", async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    draftBanner = await readFileAsDataUrl(f);
+    editBannerPreview.src = draftBanner;
+  });
+
+  pickAvatarArea?.addEventListener("click", () => editAvatarFile?.click());
+  editAvatarFile?.addEventListener("change", async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    draftAvatar = await readFileAsDataUrl(f);
+    editAvatarPreview.src = draftAvatar;
   });
 
   editForm?.addEventListener("submit", (e) => {
     e.preventDefault();
     const updated = {
-      banner: document.getElementById("editBannerUrl").value.trim() || DEFAULT_BANNER,
-      avatar: document.getElementById("editAvatarUrl").value.trim() || DEFAULT_AVATAR,
+      banner: draftBanner || DEFAULT_BANNER,
+      avatar: draftAvatar || DEFAULT_AVATAR,
       displayName: document.getElementById("editNameInput").value.trim() || "Guest Builder",
       username: (document.getElementById("editHandleInput").value.trim() || "guest_builder").replace(/^@/, ""),
       bio: document.getElementById("editBioInput").value.trim(),
       linkBio: document.getElementById("editLinkBioInput").value.trim()
     };
     saveProfileData(updated);
-    editBackdrop?.classList.remove("open");
+    closeEditSheet();
     renderProfileInfo();
     renderTabPosts();
   });
