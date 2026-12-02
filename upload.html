@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,63 +17,62 @@
     <nav class="navbar" id="mainNavbar">
       <a href="index.html" class="brand">slshare<span class="xyz-blue">.xyz</span></a>
       <div class="nav-actions">
-        <button type="button" class="circle-btn" id="openSearchBtn" title="Cari"><i data-lucide="search" size="17"></i></button>
-        <button type="button" class="circle-btn" id="openNotifBtn" title="Notifikasi"><i data-lucide="bell" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openSearchBtn" title="Search"><i data-lucide="search" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openNotifBtn" title="Notifications"><i data-lucide="bell" size="17"></i></button>
         <button type="button" class="circle-btn" id="openBurgerBtn" title="Menu"><i data-lucide="menu" size="17"></i></button>
       </div>
       <div class="search-overlay">
-        <button type="button" class="circle-btn" id="closeSearchBtn" title="Tutup"><i data-lucide="arrow-left" size="16"></i></button>
-        <input type="text" id="searchInput" placeholder="Cari di beranda..." />
+        <button type="button" class="circle-btn" id="closeSearchBtn" title="Close"><i data-lucide="arrow-left" size="16"></i></button>
+        <input type="text" id="searchInput" placeholder="Search home..." />
       </div>
     </nav>
   </div>
 
   <div class="burger-dropdown" id="burgerDropdown">
     <a href="profile.html" class="burger-profile-card">
-      <img id="menuAvatarImg" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profil" />
+      <img id="menuAvatarImg" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profile" />
       <div>
         <div id="menuDisplayName" style="font-weight:700; font-size:0.86rem;">Guest Builder</div>
         <div id="menuHandleText" style="font-size:0.72rem; color:var(--text-secondary);">@guest_builder</div>
       </div>
     </a>
-    <a href="index.html" class="burger-action"><span class="burger-action-left"><i data-lucide="home" size="16"></i> Beranda</span></a>
+    <a href="index.html" class="burger-action"><span class="burger-action-left"><i data-lucide="home" size="16"></i> Home</span></a>
     <a href="upload.html" class="burger-action"><span class="burger-action-left"><i data-lucide="upload" size="16"></i> Upload</span></a>
     <button type="button" class="burger-action" id="menuThemeBtn">
-      <span class="burger-action-left"><i data-lucide="sun-moon" size="16"></i> Tema</span>
-      <span id="menuThemeState" style="font-size:0.72rem; color:var(--text-secondary);">Gelap</span>
+      <span class="burger-action-left"><i data-lucide="sun-moon" size="16"></i> Theme</span>
+      <span id="menuThemeState" style="font-size:0.72rem; color:var(--text-secondary);">Dark</span>
     </button>
   </div>
 
   <div class="notif-modal" id="notifModal">
     <div class="notif-panel">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <h2 style="font-size:1.12rem;">Notifikasi</h2>
+        <h2 style="font-size:1.1rem;">Notifications</h2>
         <button type="button" class="circle-btn" id="closeNotifBtn"><i data-lucide="x" size="17"></i></button>
       </div>
-      <div class="glass-subcard" style="margin-bottom:0; text-align:center; padding:24px 14px;">
-        <div style="font-weight:700; font-size:0.9rem;">Belum ada notifikasi</div>
-        <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">Sistem notifikasi belum tersedia untuk saat ini.</div>
+      <div class="glass-subcard" style="margin-bottom:0; text-align:center; padding:22px 14px;">
+        <div style="font-weight:700; font-size:0.88rem;">No notifications</div>
+        <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">Notifications unavailable.</div>
       </div>
     </div>
   </div>
 
   <main class="container">
     <div class="glass-panel" id="uploadSkeleton">
-      <div class="skeleton-box" style="height:26px; width:45%; margin-bottom:16px;"></div>
-      <div class="skeleton-box" style="height:120px; width:100%; margin-bottom:14px;"></div>
-      <div class="skeleton-box" style="height:150px; width:100%;"></div>
+      <div class="skeleton-box" style="height:26px; width:40%; margin-bottom:16px;"></div>
+      <div class="skeleton-box" style="height:110px; width:100%; margin-bottom:14px;"></div>
+      <div class="skeleton-box" style="height:140px; width:100%;"></div>
     </div>
 
     <div class="glass-panel" id="uploadFormPanel" style="display:none;">
-      <h1 style="font-size:1.32rem; margin-bottom:16px;">Upload Postingan</h1>
+      <h1 style="font-size:1.3rem; margin-bottom:16px;">Upload Post</h1>
 
       <form id="uploadForm">
         <div class="glass-subcard">
-          <label class="field-label">Thumbnail (Bisa Lebih dari 1 • Otomatis 16:9)</label>
+          <label class="field-label">Thumbnails (16:9)</label>
           <div class="drop-area" id="thumbDropArea">
-            <i data-lucide="image-plus" size="24" style="color:var(--accent); margin-bottom:6px;"></i>
-            <div style="font-size:0.86rem; font-weight:600;">Pilih Satu atau Banyak Thumbnail</div>
-            <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">Ukuran kanvas berbeda akan dipotong otomatis ke 16:9</div>
+            <i data-lucide="image-plus" size="22" style="color:var(--accent); margin-bottom:6px;"></i>
+            <div style="font-size:0.84rem; font-weight:600;">Select images</div>
             <input type="file" id="thumbInput" accept="image/*" multiple hidden />
           </div>
           <div class="thumb-grid-mini" id="thumbPreviewGrid"></div>
@@ -81,20 +80,20 @@
 
         <div class="glass-subcard">
           <div style="margin-bottom:12px;">
-            <label class="field-label" for="upTitle">Judul</label>
-            <input type="text" id="upTitle" class="glass-input" placeholder="Judul postingan..." required />
+            <label class="field-label" for="upTitle">Title</label>
+            <input type="text" id="upTitle" class="glass-input" placeholder="Title" required />
           </div>
 
           <div style="margin-bottom:12px;">
-            <label class="field-label" for="upDesc">Deskripsi</label>
-            <textarea id="upDesc" class="glass-input" placeholder="Deskripsi postingan..." required></textarea>
+            <label class="field-label" for="upDesc">Description</label>
+            <textarea id="upDesc" class="glass-input" placeholder="Description" required></textarea>
           </div>
 
           <div>
-            <label class="field-label" for="upTags">Tagar</label>
-            <input type="text" id="upTags" class="glass-input" placeholder="#guikeren #obby #studiolite" />
+            <label class="field-label" for="upTags">Tags</label>
+            <input type="text" id="upTags" class="glass-input" placeholder="#ui #obby" />
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-              <button type="button" class="btn-secondary-glass rec-tag" style="padding:4px 10px; font-size:0.74rem;" data-tag="#guikeren">#guikeren</button>
+              <button type="button" class="btn-secondary-glass rec-tag" style="padding:4px 10px; font-size:0.74rem;" data-tag="#ui">#ui</button>
               <button type="button" class="btn-secondary-glass rec-tag" style="padding:4px 10px; font-size:0.74rem;" data-tag="#obby">#obby</button>
               <button type="button" class="btn-secondary-glass rec-tag" style="padding:4px 10px; font-size:0.74rem;" data-tag="#studiolite">#studiolite</button>
               <button type="button" class="btn-secondary-glass rec-tag" style="padding:4px 10px; font-size:0.74rem;" data-tag="#assetid">#assetid</button>
@@ -104,7 +103,7 @@
 
         <div class="glass-subcard">
           <div style="margin-bottom:12px;">
-            <label class="field-label" for="upCategory">Kategori</label>
+            <label class="field-label" for="upCategory">Category</label>
             <select id="upCategory" class="glass-input">
               <option value="Script">Script</option>
               <option value="AssetID">AssetID</option>
@@ -113,34 +112,34 @@
           </div>
 
           <div style="margin-bottom:12px;">
-            <label class="field-label" for="upTutorial">Link Video (Tombol "Tutorial")</label>
-            <input type="url" id="upTutorial" class="glass-input" placeholder="https://youtu.be/..." />
+            <label class="field-label" for="upTutorial">Tutorial URL</label>
+            <input type="url" id="upTutorial" class="glass-input" placeholder="https://..." />
           </div>
 
           <div id="websiteFieldWrap" style="display:none;">
-            <label class="field-label" for="upWebsite">Link Website</label>
+            <label class="field-label" for="upWebsite">Website URL</label>
             <input type="url" id="upWebsite" class="glass-input" placeholder="https://..." />
           </div>
         </div>
 
         <div class="glass-subcard">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <label class="field-label" style="margin:0;">Script (Bisa Lebih dari 1)</label>
-            <button type="button" class="btn-secondary-glass" id="addScriptFieldBtn"><i data-lucide="plus" size="14"></i> Tambah</button>
+            <label class="field-label" style="margin:0;">Scripts</label>
+            <button type="button" class="btn-secondary-glass" id="addScriptFieldBtn"><i data-lucide="plus" size="14"></i> Add</button>
           </div>
           <div id="scriptListWrap"></div>
         </div>
 
         <div class="glass-subcard">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <label class="field-label" style="margin:0;">AssetID (Bisa Lebih dari 1)</label>
-            <button type="button" class="btn-secondary-glass" id="addAssetFieldBtn"><i data-lucide="plus" size="14"></i> Tambah</button>
+            <label class="field-label" style="margin:0;">Asset IDs</label>
+            <button type="button" class="btn-secondary-glass" id="addAssetFieldBtn"><i data-lucide="plus" size="14"></i> Add</button>
           </div>
           <div id="assetListWrap"></div>
         </div>
 
         <button type="submit" class="btn-primary-glass" style="width:100%;">
-          <i data-lucide="send" size="16"></i> Publikasikan
+          <i data-lucide="send" size="16"></i> Publish
         </button>
       </form>
     </div>
