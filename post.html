@@ -15,62 +15,90 @@
 
   <div class="navbar-wrapper">
     <nav class="navbar" id="mainNavbar">
-      <a href="index.html" class="brand">slshare<span class="dot-xyz">.xyz</span></a>
+      <a href="index.html" class="brand">slshare<span class="xyz-blue">.xyz</span></a>
       <div class="nav-actions">
-        <button class="circle-btn" id="openSearchBtn" title="Cari"><i data-lucide="search" size="17"></i></button>
-        <button class="circle-btn" id="notifOpenBtn" title="Notifikasi"><i data-lucide="bell" size="17"></i></button>
-        <button class="circle-btn" id="burgerBtn" title="Menu"><i data-lucide="menu" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openSearchBtn" title="Cari"><i data-lucide="search" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openNotifBtn" title="Notifikasi"><i data-lucide="bell" size="17"></i></button>
+        <button type="button" class="circle-btn" id="openBurgerBtn" title="Menu"><i data-lucide="menu" size="17"></i></button>
       </div>
-      <div class="search-bar-inline">
-        <i data-lucide="search" size="16" style="color:var(--text-secondary); margin-left:4px;"></i>
+      <div class="search-overlay">
+        <button type="button" class="circle-btn" id="closeSearchBtn" title="Tutup"><i data-lucide="arrow-left" size="16"></i></button>
         <input type="text" id="searchInput" placeholder="Cari di beranda..." />
-        <button class="circle-btn" id="closeSearchBtn" title="Tutup"><i data-lucide="x" size="16"></i></button>
       </div>
     </nav>
   </div>
 
-  <div class="burger-menu" id="burgerMenu">
-    <a href="profile.html" class="burger-profile-link">
-      <img id="menuAvatar" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profil" />
+  <div class="burger-dropdown" id="burgerDropdown">
+    <a href="profile.html" class="burger-profile-card">
+      <img id="menuAvatarImg" src="https://tr.rbxcdn.com/30DAY-AvatarHeadshot-Default-Png/150/150/AvatarHeadshot/Png/noFilter" alt="Profil" />
       <div>
-        <div id="menuUsername" style="font-weight:700; font-size:0.86rem;">Guest_Builder</div>
-        <div style="font-size:0.72rem; color:var(--text-secondary);">Profil & Favorit</div>
+        <div id="menuDisplayName" style="font-weight:700; font-size:0.86rem;">Guest Builder</div>
+        <div id="menuHandleText" style="font-size:0.72rem; color:var(--text-secondary);">@guest_builder</div>
       </div>
     </a>
-    <a href="index.html" class="burger-item"><span class="burger-item-left"><i data-lucide="home" size="16"></i> Beranda</span></a>
-    <a href="upload.html" class="burger-item"><span class="burger-item-left"><i data-lucide="upload" size="16"></i> Upload Postingan</span></a>
-    <button type="button" class="burger-item" id="themeToggleMenuBtn">
-      <span class="burger-item-left"><i data-lucide="sun-moon" size="16"></i> Ganti Tema</span>
-      <span id="themeLabelBadge" style="font-size:0.72rem; color:var(--text-secondary);">Dark</span>
+    <a href="index.html" class="burger-action"><span class="burger-action-left"><i data-lucide="home" size="16"></i> Beranda</span></a>
+    <a href="upload.html" class="burger-action"><span class="burger-action-left"><i data-lucide="upload" size="16"></i> Upload</span></a>
+    <button type="button" class="burger-action" id="menuThemeBtn">
+      <span class="burger-action-left"><i data-lucide="sun-moon" size="16"></i> Tema</span>
+      <span id="menuThemeState" style="font-size:0.72rem; color:var(--text-secondary);">Gelap</span>
     </button>
   </div>
 
-  <div class="notif-page-modal" id="notifModal">
-    <div class="notif-page-sheet">
+  <div class="notif-modal" id="notifModal">
+    <div class="notif-panel">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-        <h2 style="font-size:1.15rem;">Notifikasi</h2>
+        <h2 style="font-size:1.12rem;">Notifikasi</h2>
         <button type="button" class="circle-btn" id="closeNotifBtn"><i data-lucide="x" size="17"></i></button>
       </div>
-      <div class="section-card" style="margin-bottom:0; text-align:center; padding:24px 14px;">
+      <div class="glass-subcard" style="margin-bottom:0; text-align:center; padding:24px 14px;">
         <div style="font-weight:700; font-size:0.9rem;">Belum ada notifikasi</div>
         <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">Sistem notifikasi belum tersedia untuk saat ini.</div>
       </div>
     </div>
   </div>
 
-  <!-- Lightbox Zoom Tengah Layar (Tidak Bisa Digeser) -->
-  <div class="thumb-lightbox" id="thumbLightbox">
-    <button type="button" class="lightbox-close" id="closeLightboxBtn" title="Tutup">
-      <i data-lucide="x" size="20"></i>
+  <!-- Lightbox Zoom Tengah Layar -->
+  <div class="lightbox-modal" id="lightboxModal">
+    <button type="button" class="circle-btn lightbox-close-btn" id="closeLightboxBtn" title="Tutup">
+      <i data-lucide="x" size="18"></i>
     </button>
-    <div class="lightbox-stage" id="lightboxStage">
-      <img id="lightboxImg" src="" alt="Preview Zoom" />
-    </div>
+    <img id="lightboxPreviewImg" src="" alt="Zoom Thumbnail" />
   </div>
 
   <main class="container">
-    <div class="panel" id="postDetailView"></div>
+    <div class="glass-panel" id="postDetailView"></div>
   </main>
+
+  <!-- Tombol Komentar di Kanan Bawah -->
+  <button type="button" class="fab-comment-corner" id="openCommentSheetBtn" title="Komentar" aria-label="Komentar">
+    <i data-lucide="message-square" size="22"></i>
+  </button>
+
+  <!-- Bottom Sheet Komentar ala YouTube / TikTok -->
+  <div class="comment-sheet-backdrop" id="commentSheetBackdrop">
+    <div class="comment-bottom-sheet" id="commentBottomSheet">
+      <div class="sheet-drag-zone" id="commentDragZone">
+        <div class="sheet-drag-bar"></div>
+      </div>
+      <div class="sheet-header">
+        <strong id="commentSheetTitle" style="font-size:0.95rem;">0 Komentar</strong>
+        <button type="button" class="circle-btn" id="closeCommentSheetBtn" style="width:32px; height:32px;">
+          <i data-lucide="x" size="15"></i>
+        </button>
+      </div>
+      <div class="sheet-body-scroll" id="commentSheetList"></div>
+      <div class="sheet-footer-input">
+        <div id="replyingIndicator" style="display:none; align-items:center; justify-content:space-between; font-size:0.75rem; color:var(--accent); margin-bottom:6px;">
+          <span id="replyingTargetText">Membalas...</span>
+          <button type="button" id="cancelReplyBtn" style="background:none; border:none; color:inherit; cursor:pointer; font-weight:700;">Batal</button>
+        </div>
+        <form id="sheetCommentForm" style="display:flex; gap:8px;">
+          <input type="text" id="sheetCommentInput" class="glass-input" placeholder="Tulis komentar..." required />
+          <button type="submit" class="btn-primary-glass"><i data-lucide="send" size="15"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
