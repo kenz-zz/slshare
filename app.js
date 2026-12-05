@@ -269,7 +269,6 @@ document.addEventListener("DOMContentLoaded", () => {
 function initHome() {
   const grid = document.getElementById("postGrid");
   const searchInput = document.getElementById("searchInput");
-  const filterBar = document.querySelector(".filter-bar");
   const chips = document.querySelectorAll(".filter-chip");
   let activeCat = "ALL";
   let query = "";
@@ -341,59 +340,11 @@ function initHome() {
       if (window.lucide) window.lucide.createIcons();
     }
 
-    /* Drag & scroll horizontal pada filter-bar */
-    let isDown = false;
-    let isDragging = false;
-    let startX = 0;
-    let startScrollLeft = 0;
-
-    if (filterBar) {
-      filterBar.addEventListener("mousedown", (e) => {
-        isDown = true;
-        isDragging = false;
-        filterBar.classList.add("dragging");
-        startX = e.pageX - filterBar.offsetLeft;
-        startScrollLeft = filterBar.scrollLeft;
-      });
-
-      window.addEventListener("mouseup", () => {
-        isDown = false;
-        filterBar.classList.remove("dragging");
-      });
-
-      filterBar.addEventListener("mousemove", (e) => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - filterBar.offsetLeft;
-        const walk = (x - startX) * 1.4;
-        if (Math.abs(x - startX) > 5) isDragging = true;
-        filterBar.scrollLeft = startScrollLeft - walk;
-      });
-
-      filterBar.addEventListener("wheel", (e) => {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-          e.preventDefault();
-          filterBar.scrollLeft += e.deltaY;
-        }
-      }, { passive: false });
-    }
-
     chips.forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        if (isDragging) {
-          e.preventDefault();
-          return;
-        }
+      btn.addEventListener("click", () => {
         chips.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeCat = btn.dataset.cat;
-
-        btn.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-          inline: "center"
-        });
-
         render();
       });
     });
@@ -894,4 +845,4 @@ function initProfile() {
   }
 
   renderLists();
-}
+                            }
